@@ -1,6 +1,6 @@
 package com.nordtafl.features.auth.domain.port.`in`
 
-import com.nordtafl.features.auth.domain.model.User
+import com.nordtafl.features.user.domain.model.User
 
 data class LoginCommand(
     val correo: String,

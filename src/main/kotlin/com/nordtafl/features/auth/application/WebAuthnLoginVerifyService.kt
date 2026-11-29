@@ -6,7 +6,7 @@ import com.nordtafl.features.auth.domain.port.`in`.WebAuthnLoginVerifyUseCase
 import com.nordtafl.features.auth.domain.port.out.RefreshTokenRepositoryPort
 import com.nordtafl.features.auth.domain.port.out.StoredRefreshToken
 import com.nordtafl.features.auth.domain.port.out.TokenGeneratorPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.features.auth.domain.port.out.WebAuthnChallengePort
 import com.nordtafl.features.auth.domain.port.out.WebAuthnCredentialRepositoryPort
 import com.nordtafl.features.auth.domain.port.out.WebAuthnVerifierPort

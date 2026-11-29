@@ -65,9 +65,7 @@ dependencies {
 
     // H2 en memoria para tests E2E
     testRuntimeOnly("com.h2database:h2")
-
-    // WebAuthn (Yubico)
-    implementation("com.yubico:webauthn-server-core:2.5.0")
+    implementation("com.yubico:webauthn-server-core:2.5.1")
 
     // Kotlin
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
@@ -76,6 +74,10 @@ dependencies {
     implementation("com.google.api-client:google-api-client:2.7.0")
     implementation("com.cloudinary:cloudinary-http44:1.39.0")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0")
+    implementation("com.google.api-client:google-api-client:2.2.0")
+    implementation("com.bucket4j:bucket4j-core:8.10.1")
+    implementation("com.bucket4j:bucket4j-redis:8.10.1")
+    implementation("org.apache.tika:tika-core:2.9.1")
 
     // Tests
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -110,4 +112,9 @@ sonar {
         property("sonar.host.url", "http://localhost:9000")
         property("sonar.coverage.jacoco.xmlReportPaths", "${layout.buildDirectory.get()}/reports/jacoco/jacocoTestReport.xml")
     }
+}
+
+tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
+    environment(System.getenv())
+    jvmArgs("-Dfile.encoding=UTF-8")
 }

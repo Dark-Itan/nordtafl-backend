@@ -1,14 +1,11 @@
 package com.nordtafl.features.auth.domain.port.out
 
 data class GoogleUserInfo(
-    val sub: String,
     val email: String,
-    val emailVerified: Boolean,
     val name: String,
-    val picture: String?
+    val googleId: String
 )
 
 interface GoogleTokenValidatorPort {
-
-    fun validateIdToken(idToken: String): GoogleUserInfo
+    fun validate(idToken: String): GoogleUserInfo?
 }

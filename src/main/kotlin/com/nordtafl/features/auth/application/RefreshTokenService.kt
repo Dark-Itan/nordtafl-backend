@@ -6,7 +6,7 @@ import com.nordtafl.features.auth.domain.port.`in`.RefreshTokenUseCase
 import com.nordtafl.features.auth.domain.port.out.RefreshTokenRepositoryPort
 import com.nordtafl.features.auth.domain.port.out.StoredRefreshToken
 import com.nordtafl.features.auth.domain.port.out.TokenGeneratorPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.UnauthorizedException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service

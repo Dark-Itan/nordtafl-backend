@@ -1,112 +1,99 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.User
-import com.nordtafl.features.auth.domain.model.value.Email
-import com.nordtafl.features.auth.domain.model.value.UserRole
-import com.nordtafl.features.auth.domain.model.value.UserStatus
+import com.nordtafl.features.user.domain.model.User
+import com.nordtafl.features.user.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.UserRole
+import com.nordtafl.features.user.domain.model.value.UserStatus
 import com.nordtafl.features.auth.domain.port.`in`.GoogleLoginCommand
 import com.nordtafl.features.auth.domain.port.`in`.GoogleLoginResult
 import com.nordtafl.features.auth.domain.port.`in`.GoogleLoginUseCase
+import com.nordtafl.features.auth.domain.port.`in`.OtpPurpose
+import com.nordtafl.features.auth.domain.port.`in`.RequestOtpCommand
+import com.nordtafl.features.auth.domain.port.`in`.RequestOtpUseCase
 import com.nordtafl.features.auth.domain.port.out.GoogleTokenValidatorPort
-import com.nordtafl.features.auth.domain.port.out.RefreshTokenRepositoryPort
-import com.nordtafl.features.auth.domain.port.out.StoredRefreshToken
 import com.nordtafl.features.auth.domain.port.out.TokenGeneratorPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
+import com.nordtafl.shared.exception.UnauthorizedException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
-import java.security.MessageDigest
 import java.time.Instant
-import java.util.UUID
 
 @Service
 class GoogleLoginService(
-    private val userRepository: UserRepositoryPort,
     private val googleTokenValidator: GoogleTokenValidatorPort,
+    private val userRepository: UserRepositoryPort,
     private val tokenGenerator: TokenGeneratorPort,
-    private val refreshTokenRepository: RefreshTokenRepositoryPort
+    private val requestOtpUseCase: RequestOtpUseCase
 ) : GoogleLoginUseCase {
 
     private val log = LoggerFactory.getLogger(GoogleLoginService::class.java)
 
-    @Transactional
     override fun loginWithGoogle(command: GoogleLoginCommand): GoogleLoginResult {
-        log.info("Intento de login con Google")
+        log.info("Iniciando login con Google")
 
-        val googleUser = googleTokenValidator.validateIdToken(command.idToken)
+        val googleUser = googleTokenValidator.validate(command.idToken)
+            ?: throw UnauthorizedException("Token de Google invalido", "INVALID_GOOGLE_TOKEN")
 
-        if (!googleUser.emailVerified) {
-            log.warn("Correo de Google no verificado: ${googleUser.email}")
-            throw com.nordtafl.shared.exception.UnauthorizedException(
-                code = "GOOGLE_EMAIL_NOT_VERIFIED",
-                message = "El correo de Google no está verificado"
-            )
-        }
+        var user = userRepository.findByEmail(Email(googleUser.email))
+        var isNewUser = false
 
-        val email = Email(googleUser.email)
-        val existingUser = userRepository.findByEmail(email)
-
-        val (user, isNewUser) = when {
-            existingUser == null -> {
-                log.info("Creando usuario nuevo con Google: ${googleUser.email}")
-                val newUser = User(
+        if (user == null) {
+            log.info("Registrando nuevo usuario desde Google: ${googleUser.email}")
+            user = userRepository.save(
+                User(
                     id = null,
                     nombre = googleUser.name,
-                    correo = email,
+                    correo = Email(googleUser.email),
                     passwordHash = "",
                     rol = UserRole.JUGADOR,
-                    estado = UserStatus.ACTIVO,
-                    emailVerificado = true,
-                    avatarUrl = googleUser.picture,
-                    googleId = googleUser.sub
+                    estado = UserStatus.PENDIENTE_VERIFICACION,
+                    emailVerificado = false,
+                    googleId = googleUser.googleId,
+                    createdAt = Instant.now()
                 )
-                Pair(userRepository.save(newUser), true)
-            }
+            )
+            isNewUser = true
 
-            existingUser.googleId == null -> {
-                log.info("Vinculando Google a usuario existente: ${googleUser.email}")
-                val updated = existingUser.copy(
-                    googleId = googleUser.sub,
-                    avatarUrl = existingUser.avatarUrl ?: googleUser.picture,
-                    emailVerificado = true,
-                    estado = UserStatus.ACTIVO
+            log.info("Enviando OTP de verificación al nuevo usuario de Google: ${googleUser.email}")
+            try {
+                requestOtpUseCase.request(
+                    RequestOtpCommand(
+                        correo = googleUser.email,
+                        proposito = OtpPurpose.VERIFICACION_CUENTA
+                    )
                 )
-                Pair(userRepository.update(updated), false)
+            } catch (e: Exception) {
+                log.warn("No se pudo enviar el OTP automático: ${e.message}")
             }
+        } else {
+            log.info("Usuario de Google ya existe: ${googleUser.email}")
+        }
 
-            else -> {
-                log.info("Login con Google para usuario existente: ${googleUser.email}")
-                Pair(existingUser, false)
-            }
+        //  LANZAMOS EXCEPCIÓN
+        if (user.estado != UserStatus.ACTIVO) {
+            log.warn("El usuario ${googleUser.email} está en estado ${user.estado}. Se requiere OTP.")
+
+            return GoogleLoginResult(
+                accessToken = null,
+                refreshToken = null,
+                accessTokenExpiresIn = 0,
+                user = null,
+                isNewUser = isNewUser,
+                requiereVerificacion = true,
+                correoParaOtp = googleUser.email
+            )
         }
 
         val tokens = tokenGenerator.generateTokens(user)
 
-        val refreshTokenHash = hashToken(tokens.refreshToken)
-        refreshTokenRepository.save(
-            StoredRefreshToken(
-                id = UUID.randomUUID(),
-                userId = user.id!!,
-                tokenHash = refreshTokenHash,
-                revoked = false,
-                expiresAt = Instant.now().plusSeconds(tokens.refreshTokenExpiresIn)
-            )
-        )
-
-        log.info("Login con Google exitoso para usuario: ${user.id}")
-
         return GoogleLoginResult(
-            user = user,
             accessToken = tokens.accessToken,
             refreshToken = tokens.refreshToken,
             accessTokenExpiresIn = tokens.accessTokenExpiresIn,
-            isNewUser = isNewUser
+            user = user,
+            isNewUser = isNewUser,
+            requiereVerificacion = false,
+            correoParaOtp = null
         )
-    }
-
-    private fun hashToken(token: String): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val hashBytes = digest.digest(token.toByteArray())
-        return hashBytes.joinToString("") { "%02x".format(it) }
     }
 }

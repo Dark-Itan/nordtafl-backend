@@ -1,13 +1,14 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.value.Email
-import com.nordtafl.features.auth.domain.model.value.UserStatus
+import com.nordtafl.features.user.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.UserStatus
 import com.nordtafl.features.auth.domain.port.`in`.OtpPurpose
 import com.nordtafl.features.auth.domain.port.`in`.VerifyOtpCommand
 import com.nordtafl.features.auth.domain.port.`in`.VerifyOtpResult
 import com.nordtafl.features.auth.domain.port.`in`.VerifyOtpUseCase
 import com.nordtafl.features.auth.domain.port.out.OtpRepositoryPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.auth.domain.port.out.TokenGeneratorPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.ValidationException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -18,7 +19,8 @@ import java.time.Instant
 @Service
 class VerifyOtpService(
     private val userRepository: UserRepositoryPort,
-    private val otpRepository: OtpRepositoryPort
+    private val otpRepository: OtpRepositoryPort,
+    private val tokenGenerator: TokenGeneratorPort
 ) : VerifyOtpUseCase {
 
     private val log = LoggerFactory.getLogger(VerifyOtpService::class.java)
@@ -74,19 +76,50 @@ class VerifyOtpService(
 
         otpRepository.markAsUsed(otp.id)
 
-        if (command.proposito == OtpPurpose.VERIFICACION_CUENTA) {
-            val user = userRepository.findByEmail(email)
-            if (user != null && user.estado == UserStatus.PENDIENTE_VERIFICACION) {
-                val updated = user.copy(
-                    estado = UserStatus.ACTIVO,
-                    emailVerificado = true
-                )
-                userRepository.update(updated)
-                log.info("Cuenta activada para usuario: ${user.id}")
-            }
+        var user = userRepository.findByEmail(email)
+
+        // Si es verificación de cuenta y el usuario está pendiente, lo activamos
+        if (command.proposito == OtpPurpose.VERIFICACION_CUENTA && user != null && user.estado == UserStatus.PENDIENTE_VERIFICACION) {
+            user = user.copy(
+                estado = UserStatus.ACTIVO,
+                emailVerificado = true
+            )
+            userRepository.update(user)
+            log.info("Cuenta activada para usuario: ${user.id}")
         }
 
-        log.info("OTP verificado exitosamente para: ${command.correo}")
+        // GENERAMOS LOS TOKENS
+        if (user != null) {
+            if (command.proposito == OtpPurpose.ELIMINAR_CUENTA || command.proposito == OtpPurpose.ACCION_SENSIBLE) {
+                // Aseguramos que el ID no sea nulo (el usuario existe, por ende tiene ID)
+                val userId = user.id ?: throw IllegalStateException("Usuario sin ID en base de datos")
+
+                val confirmation = tokenGenerator.generateConfirmationToken(userId, command.proposito.name)
+                log.info("OTP de acción sensible verificado. Confirmation token generado para: ${command.correo}")
+
+                return VerifyOtpResult(
+                    verificado = true,
+                    proposito = command.proposito,
+                    mensaje = "Código verificado. Tienes 5 minutos para confirmar la acción.",
+                    accessToken = confirmation.token,
+                    refreshToken = null,
+                    user = user
+                )
+            }
+
+            // FLUJO 2: LOGIN NORMAL / VERIFICACIÓN DE CUENTA
+            val tokens = tokenGenerator.generateTokens(user)
+            log.info("OTP verificado exitosamente y tokens generados para: ${command.correo}")
+
+            return VerifyOtpResult(
+                verificado = true,
+                proposito = command.proposito,
+                mensaje = "Código verificado correctamente.",
+                accessToken = tokens.accessToken,
+                refreshToken = tokens.refreshToken,
+                user = user
+            )
+        }
 
         return VerifyOtpResult(
             verificado = true,

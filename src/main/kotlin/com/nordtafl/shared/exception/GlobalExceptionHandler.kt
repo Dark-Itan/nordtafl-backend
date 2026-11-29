@@ -6,11 +6,11 @@ import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import java.time.Instant
 import java.util.UUID
-import org.springframework.web.bind.MethodArgumentNotValidException
 
 @RestControllerAdvice
 class GlobalExceptionHandler(
@@ -58,7 +58,7 @@ class GlobalExceptionHandler(
         return buildResponse(
             status = HttpStatus.BAD_REQUEST,
             code = ex.code,
-            title = "Parámetros de entrada no válidos",
+            title = "Parametros de entrada no validos",
             detail = ex.message,
             request = request
         )
@@ -131,6 +131,45 @@ class GlobalExceptionHandler(
             code = code,
             title = "Parametros de entrada no validos",
             detail = detail,
+            request = request
+        )
+    }
+
+    @ExceptionHandler(RateLimitExceededException::class)
+    fun handleRateLimitExceeded(
+        ex: RateLimitExceededException,
+        request: HttpServletRequest
+    ): ResponseEntity<ErrorResponse> {
+        log.warn("Rate limit excedido en ${request.requestURI}: ${ex.message}")
+
+        val errorResponse = ErrorResponse(
+            type = "https://api.nordtafl.app/errors/rate-limit-exceeded",
+            title = "Demasiadas peticiones",
+            status = HttpStatus.TOO_MANY_REQUESTS.value(),
+            detail = ex.message,
+            instance = request.requestURI,
+            code = ex.code,
+            timestamp = Instant.now(),
+            correlationId = UUID.randomUUID().toString()
+        )
+
+        return ResponseEntity
+            .status(HttpStatus.TOO_MANY_REQUESTS)
+            .header("Retry-After", ex.retryAfterSeconds.toString())
+            .body(errorResponse)
+    }
+
+    @ExceptionHandler(TooManyRequestsException::class)
+    fun handleTooManyRequests(
+        ex: TooManyRequestsException,
+        request: HttpServletRequest
+    ): ResponseEntity<ErrorResponse> {
+        log.warn("Rate limit excedido: ${ex.message}")
+        return buildResponse(
+            status = HttpStatus.TOO_MANY_REQUESTS,
+            code = ex.code,
+            title = "Demasiadas peticiones",
+            detail = ex.message ?: "Has excedido el limite de peticiones permitido.",
             request = request
         )
     }

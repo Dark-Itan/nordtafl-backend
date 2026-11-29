@@ -1,10 +1,10 @@
 package com.nordtafl.features.auth.infrastructure.adapter.out.persistence
 
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.Email
 import com.nordtafl.features.auth.domain.port.`in`.OtpPurpose
 import com.nordtafl.features.auth.domain.port.out.StoredOtp
 import org.springframework.stereotype.Component
-
+import java.time.Instant
 @Component
 class OtpMapper {
 
@@ -18,7 +18,8 @@ class OtpMapper {
             intentos = entity.intentos,
             maxIntentos = entity.maxIntentos,
             usado = entity.usado,
-            expiraEn = entity.expiraEn
+            expiraEn = entity.expiraEn,
+            createdAt = entity.createdAt ?: Instant.now()
         )
     }
 

@@ -2,7 +2,7 @@
 <configuration>
     <property name="LOG_DIR" value="${LOG_DIR:-logs}" />
 
-    <!-- Consola (desarrollo) -->
+    <!-- Consola (Desarrollo) -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
@@ -10,7 +10,7 @@
         </encoder>
     </appender>
 
-    <!-- Archivo rotativo (producción) -->
+    <!-- Archivo Rotativo (Producción y Desarrollo) -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_DIR}/nordtafl.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
@@ -25,19 +25,25 @@
         </encoder>
     </appender>
 
-    <!-- Perfil DEV: Solo consola, con DEBUG para tu código -->
+    <!-- Perfil DEV: Consola y Archivo al mismo tiempo -->
     <springProfile name="dev">
         <root level="INFO">
             <appender-ref ref="CONSOLE" />
+            <appender-ref ref="FILE" />
         </root>
         <logger name="com.nordtafl" level="DEBUG" />
     </springProfile>
 
-    <!-- Perfil PROD: Archivo rotativo, INFO para tu código (sin DEBUG) -->
+    <!-- Perfil PROD: Solo Archivo (en servidores no hay consola visible) -->
     <springProfile name="prod">
         <root level="INFO">
             <appender-ref ref="FILE" />
         </root>
         <logger name="com.nordtafl" level="INFO" />
     </springProfile>
+
+    <!-- Fallback: Si no hay perfil activo, usa consola -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+    </root>
 </configuration>

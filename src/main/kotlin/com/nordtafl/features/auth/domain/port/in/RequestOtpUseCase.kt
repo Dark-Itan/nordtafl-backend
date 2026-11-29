@@ -13,7 +13,8 @@ data class RequestOtpResult(
 enum class OtpPurpose {
     VERIFICACION_CUENTA,
     RECUPERACION_PASSWORD,
-    ACCION_SENSIBLE
+    ACCION_SENSIBLE,
+    ELIMINAR_CUENTA
 }
 
 interface RequestOtpUseCase {

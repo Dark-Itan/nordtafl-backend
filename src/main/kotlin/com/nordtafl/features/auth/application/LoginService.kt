@@ -1,14 +1,14 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.Email
 import com.nordtafl.features.auth.domain.model.value.Password
-import com.nordtafl.features.auth.domain.model.value.UserStatus
+import com.nordtafl.features.user.domain.model.value.UserStatus
 import com.nordtafl.features.auth.domain.port.`in`.LoginCommand
 import com.nordtafl.features.auth.domain.port.`in`.LoginResult
 import com.nordtafl.features.auth.domain.port.`in`.LoginUseCase
 import com.nordtafl.features.auth.domain.port.out.PasswordHasherPort
 import com.nordtafl.features.auth.domain.port.out.TokenGeneratorPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.ForbiddenException
 import com.nordtafl.shared.exception.UnauthorizedException
 import org.slf4j.LoggerFactory

@@ -8,12 +8,15 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import com.nordtafl.shared.security.ratelimit.RateLimitFilter
 
 @Configuration
 @EnableWebSecurity
 class SecurityConfig(
     private val jwtAuthenticationFilter: JwtAuthenticationFilter,
-    private val unauthorizedEntryPoint: UnauthorizedEntryPoint
+    private val unauthorizedEntryPoint: UnauthorizedEntryPoint,
+    private val rateLimitFilter: RateLimitFilter
+
 ) {
 
     @Bean
@@ -24,9 +27,19 @@ class SecurityConfig(
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .exceptionHandling { it.authenticationEntryPoint(unauthorizedEntryPoint) }
             .authorizeHttpRequests { auth ->
+
                 // Endpoints públicos
                 auth.requestMatchers("/", "/actuator/**").permitAll()
-                auth.requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+
+                auth.requestMatchers(
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**",
+                    "/swagger-resources/**",
+                    "/webjars/**"
+                ).permitAll()
+
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/health/**").permitAll()
 
                 // Auth públicos
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
@@ -41,13 +54,14 @@ class SecurityConfig(
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/webauthn/login/challenge").permitAll()
                 auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/webauthn/login/verify").permitAll()
                 auth.requestMatchers(HttpMethod.GET, "/api/v1/leaderboard").permitAll()
-
-                // Todo lo demás requiere autenticación
+                auth.requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
                 auth.anyRequest().authenticated()
             }
+
             .httpBasic { it.disable() }
             .formLogin { it.disable() }
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .addFilterBefore(rateLimitFilter, JwtAuthenticationFilter::class.java)
 
         return http.build()
     }

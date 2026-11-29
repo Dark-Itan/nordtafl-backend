@@ -1,6 +1,6 @@
 package com.nordtafl.features.auth.infrastructure.adapter.out.email
 
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.Email
 import com.nordtafl.features.auth.domain.port.`in`.OtpPurpose
 import com.nordtafl.features.auth.domain.port.out.OtpSenderPort
 import com.nordtafl.features.auth.domain.port.out.PasswordResetSenderPort
@@ -26,6 +26,7 @@ class BrevoEmailAdapter(
             OtpPurpose.VERIFICACION_CUENTA -> "Verifica tu cuenta en NordTafl"
             OtpPurpose.RECUPERACION_PASSWORD -> "Recupera tu contrasena de NordTafl"
             OtpPurpose.ACCION_SENSIBLE -> "Codigo de verificacion NordTafl"
+            OtpPurpose.ELIMINAR_CUENTA -> "Confirma la eliminacion de tu cuenta NordTafl"
         }
 
         val body = buildOtpBody(codigo)

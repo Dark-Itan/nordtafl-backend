@@ -1,12 +1,12 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.Email
 import com.nordtafl.features.auth.domain.port.`in`.ForgotPasswordCommand
 import com.nordtafl.features.auth.domain.port.`in`.ForgotPasswordResult
 import com.nordtafl.features.auth.domain.port.`in`.ForgotPasswordUseCase
 import com.nordtafl.features.auth.domain.port.out.PasswordResetSenderPort
 import com.nordtafl.features.auth.domain.port.out.PasswordResetTokenRepositoryPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

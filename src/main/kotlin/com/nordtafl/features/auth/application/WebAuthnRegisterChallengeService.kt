@@ -5,7 +5,7 @@ import com.nordtafl.features.auth.domain.port.`in`.WebAuthnRegisterChallengeResu
 import com.nordtafl.features.auth.domain.port.`in`.WebAuthnRegisterChallengeUseCase
 import com.nordtafl.features.auth.domain.port.out.WebAuthnChallengePort
 import com.nordtafl.features.auth.domain.port.out.WebAuthnCredentialRepositoryPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.ConflictException
 import com.nordtafl.shared.exception.ResourceNotFoundException
 import org.slf4j.LoggerFactory

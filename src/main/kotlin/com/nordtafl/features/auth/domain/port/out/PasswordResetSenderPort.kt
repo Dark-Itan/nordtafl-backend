@@ -1,6 +1,6 @@
 package com.nordtafl.features.auth.domain.port.out
 
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.Email
 
 interface PasswordResetSenderPort {
 

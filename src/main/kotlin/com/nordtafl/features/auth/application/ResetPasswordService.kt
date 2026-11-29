@@ -1,6 +1,6 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.Email
 import com.nordtafl.features.auth.domain.model.value.Password
 import com.nordtafl.features.auth.domain.port.`in`.ResetPasswordCommand
 import com.nordtafl.features.auth.domain.port.`in`.ResetPasswordResult
@@ -8,7 +8,7 @@ import com.nordtafl.features.auth.domain.port.`in`.ResetPasswordUseCase
 import com.nordtafl.features.auth.domain.port.out.PasswordHasherPort
 import com.nordtafl.features.auth.domain.port.out.PasswordResetTokenRepositoryPort
 import com.nordtafl.features.auth.domain.port.out.RefreshTokenRepositoryPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.ValidationException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service

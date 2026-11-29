@@ -17,7 +17,7 @@ value class Password(val value: String) {
         if (value.length > 128) {
             throw ValidationException(
                 code = "INVALID_PASSWORD_FORMAT",
-                message = "La contraseña no puede superar los 128 caracteres",
+                message = "La contrasena no puede superar los 128 caracteres",
                 field = "password"
             )
         }
@@ -25,7 +25,7 @@ value class Password(val value: String) {
         if (!value.any { it.isUpperCase() }) {
             throw ValidationException(
                 code = "INVALID_PASSWORD_FORMAT",
-                message = "La contraseña debe contener al menos una mayúscula",
+                message = "La contrasena debe contener al menos una mayúscula",
                 field = "password"
             )
         }
@@ -33,7 +33,7 @@ value class Password(val value: String) {
         if (!value.any { it.isDigit() }) {
             throw ValidationException(
                 code = "INVALID_PASSWORD_FORMAT",
-                message = "La contraseña debe contener al menos un número",
+                message = "La contrasena debe contener al menos un número",
                 field = "password"
             )
         }
@@ -41,7 +41,7 @@ value class Password(val value: String) {
         if (!value.any { !it.isLetterOrDigit() }) {
             throw ValidationException(
                 code = "INVALID_PASSWORD_FORMAT",
-                message = "La contraseña debe contener al menos un carácter especial",
+                message = "La contrasena debe contener al menos un caracter especial",
                 field = "password"
             )
         }

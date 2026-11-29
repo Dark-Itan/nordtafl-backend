@@ -1,8 +1,9 @@
 package com.nordtafl.features.auth.infrastructure.adapter.out.security
 
-import com.nordtafl.features.auth.domain.model.User
+import com.nordtafl.features.user.domain.model.User
 import com.nordtafl.features.auth.domain.port.out.GeneratedTokens
 import com.nordtafl.features.auth.domain.port.out.TokenGeneratorPort
+import com.nordtafl.features.auth.domain.port.out.ConfirmationToken
 import com.nordtafl.shared.config.AppProperties
 import io.jsonwebtoken.Claims
 import io.jsonwebtoken.JwtException
@@ -64,6 +65,47 @@ class JwtTokenGeneratorAdapter(
         return validateAccessToken(token)
     }
 
+    override fun generateConfirmationToken(userId: UUID, scope: String): ConfirmationToken {
+        val now = Instant.now()
+        val expiry = now.plusSeconds(300) // 5 minutos
+        val jti = UUID.randomUUID().toString()
+
+        val token = Jwts.builder()
+            .id(jti)
+            .subject(userId.toString())
+            .claim("scope", scope)
+            .claim("use", "single")
+            .issuedAt(Date.from(now))
+            .expiration(Date.from(expiry))
+            .signWith(signingKey)
+            .compact()
+
+        return ConfirmationToken(token = token, jti = jti)
+    }
+
+    override fun validateConfirmationToken(token: String, expectedScope: String): Pair<UUID, String>? {
+        return try {
+            val claims = parseClaims(token)
+            val scope = claims["scope"] as? String
+            val use = claims["use"] as? String
+            val jti = claims.id
+
+            if (scope != expectedScope || use != "single" || jti == null) {
+                log.warn("Token de confirmación inválido o mal configurado.")
+                return null
+            }
+
+            val userId = extractUserIdFromClaims(claims) ?: return null
+            Pair(userId, jti)
+        } catch (ex: JwtException) {
+            log.debug("Token de confirmación inválido: ${ex.message}")
+            null
+        } catch (ex: IllegalArgumentException) {
+            log.debug("Token de confirmación mal formado: ${ex.message}")
+            null
+        }
+    }
+
     private fun generateAccessToken(user: User): String {
         val now = Instant.now()
         val expiry = now.plusSeconds(appProperties.jwt.accessExpiration)
@@ -97,7 +139,7 @@ class JwtTokenGeneratorAdapter(
         return try {
             UUID.fromString(subject)
         } catch (ex: IllegalArgumentException) {
-            log.warn("Subject inválido en token: $subject")
+            log.warn("Subject invalido en token: $subject")
             null
         }
     }

@@ -1,12 +1,13 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.Email
 import com.nordtafl.features.auth.domain.port.`in`.RequestOtpCommand
 import com.nordtafl.features.auth.domain.port.`in`.RequestOtpResult
 import com.nordtafl.features.auth.domain.port.`in`.RequestOtpUseCase
 import com.nordtafl.features.auth.domain.port.out.OtpRepositoryPort
 import com.nordtafl.features.auth.domain.port.out.OtpSenderPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
+import com.nordtafl.shared.exception.TooManyRequestsException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -30,6 +31,20 @@ class RequestOtpService(
         log.info("Solicitando OTP para correo: ${command.correo}, propósito: ${command.proposito}")
 
         val email = Email(command.correo)
+
+        // 1. GUARDIA DE TRÁFICO: Verificamos el cooldown ANTES de hacer cualquier otra cosa
+        val latestOtp = otpRepository.findLatestByEmailAndProposito(email, command.proposito)
+        if (latestOtp != null) {
+            val secondsSinceLastOtp = Duration.between(latestOtp.createdAt, Instant.now()).seconds
+            if (secondsSinceLastOtp < 60) {
+                log.warn("Cooldown activo para: ${command.correo}. Intento a los ${secondsSinceLastOtp}s")
+                throw TooManyRequestsException(
+                    message = "Debes esperar ${60 - secondsSinceLastOtp} segundos para solicitar otro codigo.",
+                    code = "OTP_COOLDOWN"
+                )
+            }
+        }
+
         val user = userRepository.findByEmail(email)
 
         if (user == null) {
@@ -40,6 +55,7 @@ class RequestOtpService(
             )
         }
 
+        // 2. Si pasó el cooldown, invalidamos el anterior y generamos uno nuevo
         otpRepository.invalidatePrevious(email, command.proposito)
 
         val codigo = generateOtpCode()

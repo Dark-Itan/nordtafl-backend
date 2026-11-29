@@ -1,11 +1,11 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.Email
 import com.nordtafl.features.auth.domain.port.`in`.WebAuthnCredentialDescriptor
 import com.nordtafl.features.auth.domain.port.`in`.WebAuthnLoginChallengeCommand
 import com.nordtafl.features.auth.domain.port.`in`.WebAuthnLoginChallengeResult
 import com.nordtafl.features.auth.domain.port.`in`.WebAuthnLoginChallengeUseCase
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.features.auth.domain.port.out.WebAuthnChallengePort
 import com.nordtafl.features.auth.domain.port.out.WebAuthnCredentialRepositoryPort
 import com.nordtafl.shared.exception.ResourceNotFoundException
