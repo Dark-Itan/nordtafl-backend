@@ -6,6 +6,8 @@ data class RegisterUserCommand(
     val nombre: String,
     val correo: String,
     val password: String,
+    // DEPRECATED: ignorado por RegisterUserService. El rol de registro es siempre JUGADOR.
+    // Se conserva por compatibilidad con tests; eliminar en fase 2 junto con su limpieza.
     val rol: String = "jugador",
     val aceptoTerminos: Boolean
 )

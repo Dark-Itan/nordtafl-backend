@@ -45,7 +45,7 @@ class RegisterController(
             ),
             SwaggerApiResponse(
                 responseCode = "400",
-                description = "Datos de entrada inválidos (nombre, correo, contraseña o rol incorrectos).",
+                description = "Datos de entrada inválidos (nombre, correo o contraseña incorrectos).",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             ),
             SwaggerApiResponse(
@@ -68,7 +68,6 @@ class RegisterController(
                 nombre = request.nombre,
                 correo = request.correo,
                 password = request.password,
-                rol = request.rol,
                 aceptoTerminos = request.aceptoTerminos
             )
         )

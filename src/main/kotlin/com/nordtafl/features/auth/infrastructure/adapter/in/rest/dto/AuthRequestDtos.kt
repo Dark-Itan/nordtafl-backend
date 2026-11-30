@@ -33,14 +33,6 @@ data class RegisterRequest(
     )
     val password: String,
 
-    @field:Schema(description = "Rol del usuario en el sistema", example = "jugador", allowableValues = ["jugador", "admin"], defaultValue = "jugador")
-    @field:NotBlank(message = "El rol es obligatorio")
-    @field:Pattern(
-        regexp = "^(jugador|admin)$",
-        message = "El rol debe ser 'jugador' o 'admin'"
-    )
-    val rol: String = "jugador",
-
     @field:Schema(description = "Aceptación de términos y condiciones", example = "true", requiredMode = Schema.RequiredMode.REQUIRED)
     @field:AssertTrue(message = "Debes aceptar los terminos y condiciones para registrarte")
     val aceptoTerminos: Boolean = false

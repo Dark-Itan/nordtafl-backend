@@ -44,7 +44,7 @@ class RegisterUserService(
             val updatedUser = existingUser.copy(
                 nombre = command.nombre,
                 passwordHash = passwordHasher.hash(passwordObj),
-                rol = UserRole.valueOf(command.rol.uppercase()),
+                rol = UserRole.JUGADOR,
                 aceptoTerminos = command.aceptoTerminos,
                 updatedAt = Instant.now()
             )
@@ -61,7 +61,7 @@ class RegisterUserService(
             nombre = command.nombre,
             correo = email,
             passwordHash = passwordHasher.hash(passwordObj),
-            rol = UserRole.valueOf(command.rol.uppercase()),
+            rol = UserRole.JUGADOR,
             estado = UserStatus.PENDIENTE_VERIFICACION,
             emailVerificado = false,
             aceptoTerminos = command.aceptoTerminos, // <-- SOLO UNA VEZ AQUÍ
