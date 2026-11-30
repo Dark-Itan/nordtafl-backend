@@ -41,7 +41,7 @@ value class Password(val value: String) {
         if (!value.any { !it.isLetterOrDigit() }) {
             throw ValidationException(
                 code = "INVALID_PASSWORD_FORMAT",
-                message = "La contrasena debe contener al menos un caracter especial",
+                message = "La contraseña debe contener al menos un carácter especial",
                 field = "password"
             )
         }

@@ -36,7 +36,7 @@ class RegisterUserService(
         if (existingUser != null) {
             if (existingUser.estado == UserStatus.ACTIVO) {
                 log.warn("Intento de registro con correo ya ACTIVO: ${email.value}")
-                throw ConflictException("Este correo ya tiene una cuenta activa. Por favor, inicia sesión.", "USER_ALREADY_EXISTS")
+                throw ConflictException("USER_ALREADY_EXISTS", "Este correo ya está registrado y tiene una cuenta activa. Por favor, inicia sesión.")
             }
 
             log.info("Correo PENDIENTE detectado. Reanudando registro para: ${email.value}")
