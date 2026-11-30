@@ -1,13 +1,13 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.User
-import com.nordtafl.features.auth.domain.model.value.Email
-import com.nordtafl.features.auth.domain.model.value.UserRole
-import com.nordtafl.features.auth.domain.model.value.UserStatus
+import com.nordtafl.features.user.domain.model.User
+import com.nordtafl.features.user.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.UserRole
+import com.nordtafl.features.user.domain.model.value.UserStatus
 import com.nordtafl.features.auth.domain.port.`in`.ForgotPasswordCommand
 import com.nordtafl.features.auth.domain.port.out.PasswordResetSenderPort
 import com.nordtafl.features.auth.domain.port.out.PasswordResetTokenRepositoryPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

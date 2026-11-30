@@ -1,15 +1,15 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.User
-import com.nordtafl.features.auth.domain.model.value.Email
-import com.nordtafl.features.auth.domain.model.value.UserRole
-import com.nordtafl.features.auth.domain.model.value.UserStatus
+import com.nordtafl.features.user.domain.model.User
+import com.nordtafl.features.user.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.UserRole
+import com.nordtafl.features.user.domain.model.value.UserStatus
 import com.nordtafl.features.auth.domain.port.`in`.RefreshTokenCommand
 import com.nordtafl.features.auth.domain.port.out.GeneratedTokens
 import com.nordtafl.features.auth.domain.port.out.RefreshTokenRepositoryPort
 import com.nordtafl.features.auth.domain.port.out.StoredRefreshToken
 import com.nordtafl.features.auth.domain.port.out.TokenGeneratorPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.UnauthorizedException
 import io.mockk.every
 import io.mockk.mockk

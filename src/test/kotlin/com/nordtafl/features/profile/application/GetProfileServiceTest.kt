@@ -1,11 +1,11 @@
-package com.nordtafl.features.auth.application
+package com.nordtafl.features.profile.application
 
-import com.nordtafl.features.auth.domain.model.User
-import com.nordtafl.features.auth.domain.model.value.Email
-import com.nordtafl.features.auth.domain.model.value.UserRole
-import com.nordtafl.features.auth.domain.model.value.UserStatus
-import com.nordtafl.features.auth.domain.port.`in`.GetProfileCommand
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.model.User
+import com.nordtafl.features.user.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.value.UserRole
+import com.nordtafl.features.user.domain.model.value.UserStatus
+import com.nordtafl.features.profile.domain.port.`in`.GetProfileCommand
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.ResourceNotFoundException
 import io.mockk.every
 import io.mockk.mockk

@@ -1,4 +1,4 @@
-package com.nordtafl.features.auth.domain.model.value
+package com.nordtafl.features.user.domain.model.value
 
 import com.nordtafl.shared.exception.ValidationException
 import org.assertj.core.api.Assertions.assertThat

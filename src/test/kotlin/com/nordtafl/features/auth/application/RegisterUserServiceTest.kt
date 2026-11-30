@@ -1,13 +1,14 @@
 package com.nordtafl.features.auth.application
 
-import com.nordtafl.features.auth.domain.model.User
-import com.nordtafl.features.auth.domain.model.value.Email
+import com.nordtafl.features.user.domain.model.User
+import com.nordtafl.features.user.domain.model.value.Email
 import com.nordtafl.features.auth.domain.model.value.Password
-import com.nordtafl.features.auth.domain.model.value.UserRole
-import com.nordtafl.features.auth.domain.model.value.UserStatus
+import com.nordtafl.features.user.domain.model.value.UserRole
+import com.nordtafl.features.user.domain.model.value.UserStatus
 import com.nordtafl.features.auth.domain.port.`in`.RegisterUserCommand
+import com.nordtafl.features.auth.domain.port.`in`.RequestOtpUseCase
 import com.nordtafl.features.auth.domain.port.out.PasswordHasherPort
-import com.nordtafl.features.auth.domain.port.out.UserRepositoryPort
+import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.ConflictException
 import com.nordtafl.shared.exception.ValidationException
 import io.mockk.every
@@ -26,13 +27,15 @@ class RegisterUserServiceTest {
 
     private lateinit var userRepository: UserRepositoryPort
     private lateinit var passwordHasher: PasswordHasherPort
+    private lateinit var requestOtpUseCase: RequestOtpUseCase
     private lateinit var service: RegisterUserService
 
     @BeforeEach
     fun setUp() {
         userRepository = mockk(relaxed = true)
         passwordHasher = mockk(relaxed = true)
-        service = RegisterUserService(userRepository, passwordHasher)
+        requestOtpUseCase = mockk(relaxed = true)
+        service = RegisterUserService(userRepository, passwordHasher, requestOtpUseCase)
     }
 
     @Nested
@@ -44,6 +47,7 @@ class RegisterUserServiceTest {
             val email = Email("mariana@ejemplo.com")
             val password = Password("PasswordSegura123!")
 
+            every { userRepository.findByEmail(email) } returns null
             every { userRepository.existsByEmail(email) } returns false
             every { passwordHasher.hash(password) } returns "\$2a\$12\$hashed"
             every { userRepository.save(any()) } answers {
@@ -55,7 +59,8 @@ class RegisterUserServiceTest {
                     nombre = "Mariana López",
                     correo = "mariana@ejemplo.com",
                     password = "PasswordSegura123!",
-                    rol = "jugador"
+                    rol = "jugador",
+                    aceptoTerminos = true
                 )
             )
 
@@ -79,7 +84,8 @@ class RegisterUserServiceTest {
                         nombre = "Mariana",
                         correo = "no-es-email",
                         password = "PasswordSegura123!",
-                        rol = "jugador"
+                        rol = "jugador",
+                        aceptoTerminos = true
                     )
                 )
             }.isInstanceOf(ValidationException::class.java)
@@ -94,7 +100,8 @@ class RegisterUserServiceTest {
                         nombre = "Mariana",
                         correo = "mariana@ejemplo.com",
                         password = "123",
-                        rol = "jugador"
+                        rol = "jugador",
+                        aceptoTerminos = true
                     )
                 )
             }.isInstanceOf(ValidationException::class.java)
@@ -103,13 +110,16 @@ class RegisterUserServiceTest {
 
         @Test
         fun `debe rechazar nombre vacío`() {
+            every { userRepository.findByEmail(Email("mariana@ejemplo.com")) } returns null
+
             assertThatThrownBy {
                 service.register(
                     RegisterUserCommand(
                         nombre = "",
                         correo = "mariana@ejemplo.com",
                         password = "PasswordSegura123!",
-                        rol = "jugador"
+                        rol = "jugador",
+                        aceptoTerminos = true
                     )
                 )
             }.isInstanceOf(ValidationException::class.java)
@@ -123,7 +133,16 @@ class RegisterUserServiceTest {
         @Test
         fun `debe lanzar ConflictException si el correo ya existe`() {
             val email = Email("duplicado@ejemplo.com")
-            every { userRepository.existsByEmail(email) } returns true
+            val existingUser = User(
+                id = UUID.randomUUID(),
+                nombre = "Usuario Existente",
+                correo = email,
+                passwordHash = "hash",
+                rol = UserRole.JUGADOR,
+                estado = UserStatus.ACTIVO,
+                emailVerificado = true
+            )
+            every { userRepository.findByEmail(email) } returns existingUser
 
             assertThatThrownBy {
                 service.register(
@@ -131,7 +150,8 @@ class RegisterUserServiceTest {
                         nombre = "Mariana",
                         correo = "duplicado@ejemplo.com",
                         password = "PasswordSegura123!",
-                        rol = "jugador"
+                        rol = "jugador",
+                        aceptoTerminos = true
                     )
                 )
             }.isInstanceOf(ConflictException::class.java)
@@ -153,7 +173,8 @@ class RegisterUserServiceTest {
                         nombre = "Ataque",
                         correo = "admin'--",
                         password = "PasswordSegura123!",
-                        rol = "jugador"
+                        rol = "jugador",
+                        aceptoTerminos = true
                     )
                 )
             }.isInstanceOf(ValidationException::class.java)
@@ -164,6 +185,7 @@ class RegisterUserServiceTest {
             val email = Email("xss@ejemplo.com")
             val password = Password("PasswordSegura123!")
 
+            every { userRepository.findByEmail(email) } returns null
             every { userRepository.existsByEmail(email) } returns false
             every { passwordHasher.hash(password) } returns "hashed"
             every { userRepository.save(any()) } answers {
@@ -175,7 +197,8 @@ class RegisterUserServiceTest {
                     nombre = "<script>alert('xss')</script>",
                     correo = "xss@ejemplo.com",
                     password = "PasswordSegura123!",
-                    rol = "jugador"
+                    rol = "jugador",
+                    aceptoTerminos = true
                 )
             )
 
@@ -187,6 +210,7 @@ class RegisterUserServiceTest {
             val email = Email("bash@ejemplo.com")
             val password = Password("PasswordSegura123!")
 
+            every { userRepository.findByEmail(email) } returns null
             every { userRepository.existsByEmail(email) } returns false
             every { passwordHasher.hash(password) } returns "hashed"
             every { userRepository.save(any()) } answers {
@@ -198,7 +222,8 @@ class RegisterUserServiceTest {
                     nombre = "/bin/bash",
                     correo = "bash@ejemplo.com",
                     password = "PasswordSegura123!",
-                    rol = "jugador"
+                    rol = "jugador",
+                    aceptoTerminos = true
                 )
             )
 
