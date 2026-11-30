@@ -51,7 +51,12 @@ class JwtTokenGeneratorAdapter(
     override fun validateAccessToken(token: String): UUID? {
         return try {
             val claims = parseClaims(token)
-            extractUserIdFromClaims(claims)
+            if (claims["typ"] != "access") {
+                log.warn("Token rechazado: typ distinto de 'access' (typ=${claims["typ"]})")
+                null
+            } else {
+                extractUserIdFromClaims(claims)
+            }
         } catch (ex: JwtException) {
             log.debug("Token inválido: ${ex.message}")
             null
@@ -112,6 +117,7 @@ class JwtTokenGeneratorAdapter(
 
         return Jwts.builder()
             .subject(user.id.toString())
+            .claim("typ", "access")
             .claim("email", user.correo.value)
             .claim("rol", user.rol.name)
             .issuedAt(Date.from(now))
