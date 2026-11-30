@@ -8,13 +8,13 @@ import jakarta.validation.constraints.NotBlank
 @Schema(description = "Datos para crear una nueva partida")
 data class CreateGameRequest(
     @field:Schema(
-        description = "Tamaño del tablero (7, 9, 11 o 13)",
+        description = "Tamaño del tablero. Fijo en 11x11.",
         example = "11",
-        allowableValues = ["7", "9", "11", "13"],
+        allowableValues = ["11"],
         defaultValue = "11"
     )
-    @field:Min(value = 7, message = "El tablero mínimo es de 7x7")
-    @field:Max(value = 13, message = "El tablero máximo es de 13x13")
+    @field:Min(value = 11, message = "El tablero debe ser de 11x11")
+    @field:Max(value = 11, message = "El tablero debe ser de 11x11")
     val tableroTamano: Int = 11
 )
 

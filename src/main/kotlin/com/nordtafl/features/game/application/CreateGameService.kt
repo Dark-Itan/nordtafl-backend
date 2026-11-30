@@ -18,8 +18,15 @@ class CreateGameService(
 
     private val log = LoggerFactory.getLogger(CreateGameService::class.java)
 
+    private companion object {
+        const val TABLERO_FIJO = 11
+    }
+
     override fun execute(defensorId: UUID, tableroTamano: Int): Game {
-        val tableroInicial = BoardInitializer.initialize(tableroTamano)
+        if (tableroTamano != TABLERO_FIJO) {
+            log.warn("CREATE_GAME: tableroTamano={} ignorado; se fuerza {}x{}", tableroTamano, TABLERO_FIJO, TABLERO_FIJO)
+        }
+        val tableroInicial = BoardInitializer.initialize(TABLERO_FIJO)
 
         val atacantes = tableroInicial.count { it == "ATACANTE" }
         val defensores = tableroInicial.count { it == "DEFENSOR" }
@@ -29,7 +36,7 @@ class CreateGameService(
         val newGame = Game(
             jugadorDefensor = defensorId,
             jugadorAtacante = systemOpponentPort.getSystemOpponentId(),
-            tableroTamano = tableroTamano,
+            tableroTamano = TABLERO_FIJO,
             estado = GameStatus.EN_CURSO,
             turnoActual = "defensor",
             tablero = tableroInicial
