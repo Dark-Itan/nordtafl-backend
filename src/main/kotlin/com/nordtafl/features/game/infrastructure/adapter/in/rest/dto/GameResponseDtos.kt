@@ -1,6 +1,7 @@
 package com.nordtafl.features.game.infrastructure.adapter.`in`.rest.dto
 
 import io.swagger.v3.oas.annotations.media.Schema
+import java.time.Instant
 import java.util.UUID
 
 @Schema(description = "Respuesta con la información básica de una partida")
@@ -61,4 +62,26 @@ data class BotMoveResponse(
 
     @field:Schema(description = "Posición de destino del bot", example = "K10")
     val destino: String
+)
+
+@Schema(description = "Entrada del historial de partidas de un jugador")
+data class GameHistoryResponse(
+    @field:Schema(description = "ID único de la partida", example = "0192f8a3-7b1c-7c9a-8b2e-4f5d6e7a8b9c")
+    val id: UUID,
+
+    @field:Schema(description = "Nombre del oponente", example = "Sistema (Bot)")
+    val oponenteNombre: String,
+
+    @field:Schema(
+        description = "Resultado desde la perspectiva del jugador",
+        example = "VICTORIA",
+        allowableValues = ["VICTORIA", "DERROTA"]
+    )
+    val resultado: String,
+
+    @field:Schema(description = "Fecha de la partida", example = "2026-11-30T05:23:56Z")
+    val fecha: Instant,
+
+    @field:Schema(description = "Cambio de ELO (no disponible aún)", nullable = true)
+    val eloCambio: Int? = null
 )

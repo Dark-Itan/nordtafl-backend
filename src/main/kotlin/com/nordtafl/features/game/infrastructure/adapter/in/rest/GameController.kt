@@ -1,6 +1,7 @@
 package com.nordtafl.features.game.infrastructure.adapter.`in`.rest
 
 import com.nordtafl.features.game.domain.port.`in`.CreateGameUseCase
+import com.nordtafl.features.game.domain.port.`in`.GetGameHistoryUseCase
 import com.nordtafl.features.game.domain.port.`in`.GetGameUseCase
 import com.nordtafl.features.game.domain.port.`in`.JoinGameUseCase
 import com.nordtafl.features.game.domain.port.`in`.MakeMoveUseCase
@@ -34,7 +35,8 @@ class GameController(
     private val makeMoveUseCase: MakeMoveUseCase,
     private val matchmakingUseCase: MatchmakingUseCase,
     private val metaFactory: MetaFactory,
-    private val getGameUseCase: GetGameUseCase
+    private val getGameUseCase: GetGameUseCase,
+    private val getGameHistoryUseCase: GetGameHistoryUseCase
 ) {
     private fun getAuthenticatedUserId(): UUID {
         return UUID.fromString(SecurityContextHolder.getContext().authentication.name)
@@ -243,5 +245,42 @@ class GameController(
                 ApiResponse.success(MatchmakingResponse(mensaje = "En cola de espera...", game = null), metaFactory.build())
             )
         }
+    }
+
+    @Operation(
+        summary = "Obtener historial de partidas",
+        description = "Devuelve las partidas finalizadas del jugador autenticado, de la más reciente a la más antigua.",
+        security = [SecurityRequirement(name = "bearerAuth")]
+    )
+    @ApiResponses(
+        value = [
+            SwaggerApiResponse(
+                responseCode = "200",
+                description = "Historial obtenido exitosamente.",
+                content = [Content(schema = Schema(implementation = GameHistoryResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "401",
+                description = "No autorizado.",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            )
+        ]
+    )
+    @GetMapping("/history")
+    fun getHistory(
+        @RequestAttribute("userId") userId: UUID,
+        @RequestParam(defaultValue = "20") limit: Int
+    ): ResponseEntity<ApiResponse<List<GameHistoryResponse>>> {
+        val history = getGameHistoryUseCase.execute(userId, limit).map { item ->
+            GameHistoryResponse(
+                id = item.id,
+                oponenteNombre = item.oponenteNombre,
+                resultado = item.resultado,
+                fecha = item.fecha,
+                eloCambio = item.eloCambio
+            )
+        }
+
+        return ResponseEntity.ok(ApiResponse.success(history, metaFactory.build()))
     }
 }
