@@ -58,6 +58,11 @@ class OtpController(
                 responseCode = "429",
                 description = "Demasiadas solicitudes de OTP (Rate Limit).",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )
@@ -91,6 +96,11 @@ class OtpController(
             SwaggerApiResponse(
                 responseCode = "429",
                 description = "Demasiados intentos de verificación (Rate Limit).",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]

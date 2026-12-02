@@ -50,6 +50,11 @@ class RefreshTokenController(
                 responseCode = "429",
                 description = "Demasiadas solicitudes (Rate Limit).",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )

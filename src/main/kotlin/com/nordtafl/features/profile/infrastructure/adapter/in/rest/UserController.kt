@@ -72,6 +72,11 @@ class UserController(
                 responseCode = "401",
                 description = "No autorizado (token inválido o expirado).",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )
@@ -122,6 +127,11 @@ class UserController(
                 responseCode = "401",
                 description = "No autorizado.",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )
@@ -165,6 +175,11 @@ class UserController(
             SwaggerApiResponse(
                 responseCode = "401",
                 description = "No autorizado.",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
@@ -215,6 +230,11 @@ class UserController(
                 responseCode = "401",
                 description = "No autorizado.",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )
@@ -255,6 +275,11 @@ class UserController(
             SwaggerApiResponse(
                 responseCode = "401",
                 description = "No autorizado.",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]

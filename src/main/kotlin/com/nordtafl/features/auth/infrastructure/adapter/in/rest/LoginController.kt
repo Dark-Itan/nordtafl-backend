@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
-import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.slf4j.LoggerFactory
@@ -34,8 +33,7 @@ class LoginController(
 
     @Operation(
         summary = "Iniciar sesión",
-        description = "Autentica al usuario con correo y contraseña. Devuelve tokens JWT (access y refresh).",
-        security = [SecurityRequirement(name = "bearerAuth")]
+        description = "Autentica al usuario con correo y contraseña. Devuelve tokens JWT (access y refresh)."
     )
     @ApiResponses(
         value = [
@@ -57,6 +55,11 @@ class LoginController(
             SwaggerApiResponse(
                 responseCode = "429",
                 description = "Demasiados intentos de inicio de sesión (Rate Limit).",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]

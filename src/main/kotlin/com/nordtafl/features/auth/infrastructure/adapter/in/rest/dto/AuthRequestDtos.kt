@@ -24,9 +24,9 @@ data class RegisterRequest(
     @field:Size(max = 254, message = "El correo no puede superar los 254 caracteres")
     val correo: String,
 
-    @field:Schema(description = "Contraseña del usuario (mín. 8 caracteres, 1 mayúscula, 1 minúscula, 1 número, 1 símbolo !@#)", example = "Password123!", requiredMode = Schema.RequiredMode.REQUIRED)
+    @field:Schema(description = "Contraseña del usuario (mín. 12 caracteres, 1 mayúscula, 1 minúscula, 1 número, 1 símbolo !@#)", example = "Password123!", requiredMode = Schema.RequiredMode.REQUIRED)
     @field:NotBlank(message = "La contrasena es obligatoria")
-    @field:Size(min = 8, max = 128, message = "La contrasena debe tener entre 8 y 128 caracteres")
+    @field:Size(min = 12, max = 128, message = "La contrasena debe tener entre 12 y 128 caracteres")
     @field:Pattern(
         regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#]).+$",
         message = "La contrasena debe tener al menos una mayuscula, una minuscula, un numero y un simbolo (!, @, #)"

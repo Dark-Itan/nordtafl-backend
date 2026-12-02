@@ -53,6 +53,11 @@ class GoogleAuthController(
                 responseCode = "401",
                 description = "Token de Google expirado o no válido.",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )

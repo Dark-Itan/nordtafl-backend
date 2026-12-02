@@ -57,6 +57,11 @@ class RegisterController(
                 responseCode = "429",
                 description = "Demasiados intentos de registro (Rate Limit).",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )

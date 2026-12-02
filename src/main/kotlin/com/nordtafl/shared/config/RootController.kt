@@ -1,9 +1,11 @@
 package com.nordtafl.shared.config
 
+import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
+@Tag(name = "Sistema", description = "Endpoints de estado del servidor")
 class RootController(
     private val appProperties: AppProperties
 ) {

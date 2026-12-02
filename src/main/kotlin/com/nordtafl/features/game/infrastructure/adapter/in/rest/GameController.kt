@@ -58,6 +58,11 @@ class GameController(
                 responseCode = "400",
                 description = "Datos de entrada inválidos.",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )
@@ -95,6 +100,11 @@ class GameController(
                 responseCode = "404",
                 description = "Partida no encontrada o llena.",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )
@@ -131,6 +141,11 @@ class GameController(
             SwaggerApiResponse(
                 responseCode = "400",
                 description = "Movimiento inválido.",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
@@ -183,6 +198,11 @@ class GameController(
                 responseCode = "404",
                 description = "Partida no encontrada.",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )
@@ -220,6 +240,11 @@ class GameController(
             SwaggerApiResponse(
                 responseCode = "401",
                 description = "No autorizado.",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
@@ -262,6 +287,11 @@ class GameController(
             SwaggerApiResponse(
                 responseCode = "401",
                 description = "No autorizado.",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]

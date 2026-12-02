@@ -43,6 +43,11 @@ class LogoutController(
                 responseCode = "401",
                 description = "No autorizado (token inválido o expirado).",
                 content = [Content(schema = Schema(implementation = ErrorResponse::class))]
+            ),
+            SwaggerApiResponse(
+                responseCode = "500",
+                description = "Error interno del servidor",
+                content = [Content(schema = Schema(implementation = ErrorResponse::class))]
             )
         ]
     )
