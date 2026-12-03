@@ -8,6 +8,8 @@ import com.nordtafl.features.user.domain.model.value.UserStatus
 import com.nordtafl.features.auth.domain.port.`in`.RegisterUserCommand
 import com.nordtafl.features.auth.domain.port.`in`.RequestOtpUseCase
 import com.nordtafl.features.auth.domain.port.out.PasswordHasherPort
+import com.nordtafl.features.user.domain.port.out.EmailValidationOutcome
+import com.nordtafl.features.user.domain.port.out.EmailValidatorPort
 import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.ConflictException
 import com.nordtafl.shared.exception.ValidationException
@@ -28,6 +30,7 @@ class RegisterUserServiceTest {
     private lateinit var userRepository: UserRepositoryPort
     private lateinit var passwordHasher: PasswordHasherPort
     private lateinit var requestOtpUseCase: RequestOtpUseCase
+    private lateinit var emailValidator: EmailValidatorPort
     private lateinit var service: RegisterUserService
 
     @BeforeEach
@@ -35,7 +38,9 @@ class RegisterUserServiceTest {
         userRepository = mockk(relaxed = true)
         passwordHasher = mockk(relaxed = true)
         requestOtpUseCase = mockk(relaxed = true)
-        service = RegisterUserService(userRepository, passwordHasher, requestOtpUseCase)
+        emailValidator = mockk()
+        every { emailValidator.validate(any()) } returns EmailValidationOutcome.Valid
+        service = RegisterUserService(userRepository, passwordHasher, requestOtpUseCase, emailValidator)
     }
 
     @Nested
@@ -68,6 +73,32 @@ class RegisterUserServiceTest {
             assertThat(result.correo.value).isEqualTo("mariana@ejemplo.com")
             assertThat(result.rol).isEqualTo(UserRole.JUGADOR)
             assertThat(result.estado).isEqualTo(UserStatus.PENDIENTE_VERIFICACION)
+            verify(exactly = 1) { userRepository.save(any()) }
+        }
+
+        @Test
+        fun `debe permitir el registro si no se pudo verificar el correo`() {
+            val email = Email("mariana@ejemplo.com")
+            val password = Password("PasswordSegura123!")
+
+            every { emailValidator.validate("mariana@ejemplo.com") } returns EmailValidationOutcome.Unverifiable
+            every { userRepository.findByEmail(email) } returns null
+            every { passwordHasher.hash(password) } returns "\$2a\$12\$hashed"
+            every { userRepository.save(any()) } answers {
+                firstArg<User>().copy(id = UUID.randomUUID())
+            }
+
+            val result = service.register(
+                RegisterUserCommand(
+                    nombre = "Mariana",
+                    correo = "mariana@ejemplo.com",
+                    password = "PasswordSegura123!",
+                    rol = "jugador",
+                    aceptoTerminos = true
+                )
+            )
+
+            assertThat(result.correo.value).isEqualTo("mariana@ejemplo.com")
             verify(exactly = 1) { userRepository.save(any()) }
         }
     }
@@ -123,6 +154,26 @@ class RegisterUserServiceTest {
                     )
                 )
             }.isInstanceOf(ValidationException::class.java)
+        }
+
+        @Test
+        fun `debe rechazar un correo temporal sin guardar usuario`() {
+            every { emailValidator.validate("temporal@mailinator.com") } returns EmailValidationOutcome.Invalid
+
+            assertThatThrownBy {
+                service.register(
+                    RegisterUserCommand(
+                        nombre = "Temporal",
+                        correo = "temporal@mailinator.com",
+                        password = "PasswordSegura123!",
+                        rol = "jugador",
+                        aceptoTerminos = true
+                    )
+                )
+            }.isInstanceOf(ValidationException::class.java)
+                .hasMessage("El correo no es válido o es un dominio temporal no permitido")
+
+            verify(exactly = 0) { userRepository.save(any()) }
         }
     }
 

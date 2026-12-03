@@ -1,7 +1,7 @@
 ﻿plugins {
-    kotlin("jvm") version "2.0.20"
-    kotlin("plugin.spring") version "2.0.20"
-    kotlin("plugin.jpa") version "2.0.20"
+    kotlin("jvm") version "2.1.20"
+    kotlin("plugin.spring") version "2.1.20"
+    kotlin("plugin.jpa") version "2.1.20"
     jacoco
     id("org.springframework.boot") version "3.3.4"
     id("io.spring.dependency-management") version "1.1.6"
@@ -24,6 +24,15 @@ java {
 
 repositories {
     mavenCentral()
+}
+
+// Ktor 3.2 (transitivo de emailverifier-kt) requiere kotlinx-serialization 1.8.1,
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlinx" && requested.name.startsWith("kotlinx-serialization-")) {
+            useVersion("1.8.1")
+        }
+    }
 }
 
 jacoco {
@@ -77,6 +86,10 @@ dependencies {
     implementation("com.bucket4j:bucket4j-core:8.10.1")
     implementation("com.bucket4j:bucket4j-redis:8.10.1")
     implementation("org.apache.tika:tika-core:2.9.1")
+
+    // Validación de correo: sintaxis, registrabilidad, MX y dominios desechables
+    implementation("io.github.mbalatsko:emailverifier-kt:1.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 
     // Tests
     testImplementation("org.springframework.boot:spring-boot-starter-test")

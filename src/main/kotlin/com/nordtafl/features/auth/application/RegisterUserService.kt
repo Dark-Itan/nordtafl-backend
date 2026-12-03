@@ -11,8 +11,11 @@ import com.nordtafl.features.auth.domain.port.`in`.RegisterUserUseCase
 import com.nordtafl.features.auth.domain.port.`in`.RequestOtpCommand
 import com.nordtafl.features.auth.domain.port.`in`.RequestOtpUseCase
 import com.nordtafl.features.auth.domain.port.out.PasswordHasherPort
+import com.nordtafl.features.user.domain.port.out.EmailValidationOutcome
+import com.nordtafl.features.user.domain.port.out.EmailValidatorPort
 import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.ConflictException
+import com.nordtafl.shared.exception.ValidationException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -22,7 +25,8 @@ import java.time.Instant
 class RegisterUserService(
     private val userRepository: UserRepositoryPort,
     private val passwordHasher: PasswordHasherPort,
-    private val requestOtpUseCase: RequestOtpUseCase
+    private val requestOtpUseCase: RequestOtpUseCase,
+    private val emailValidator: EmailValidatorPort
 ) : RegisterUserUseCase {
 
     private val log = LoggerFactory.getLogger(RegisterUserService::class.java)
@@ -31,6 +35,29 @@ class RegisterUserService(
     override fun register(command: RegisterUserCommand): User {
         val email = Email(command.correo)
         val passwordObj = Password(command.password)
+        val normalizedEmail = email.normalized()
+
+        when (emailValidator.validate(normalizedEmail)) {
+            EmailValidationOutcome.Invalid -> {
+                log.warn(
+                    "Registro rechazado por correo no permitido (dominio=${normalizedEmail.substringAfter('@')})"
+                )
+                throw ValidationException(
+                    code = "EMAIL_NOT_ALLOWED",
+                    message = "El correo no es válido o es un dominio temporal no permitido",
+                    field = "correo"
+                )
+            }
+
+            EmailValidationOutcome.Unverifiable -> {
+                log.warn(
+                    "No se pudo verificar el correo; se permite el registro (dominio=${normalizedEmail.substringAfter('@')})"
+                )
+            }
+
+            EmailValidationOutcome.Valid -> Unit
+        }
+
         val existingUser = userRepository.findByEmail(email)
 
         if (existingUser != null) {

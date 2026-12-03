@@ -12,8 +12,11 @@ import com.nordtafl.features.auth.domain.port.`in`.RequestOtpCommand
 import com.nordtafl.features.auth.domain.port.`in`.RequestOtpUseCase
 import com.nordtafl.features.auth.domain.port.out.GoogleTokenValidatorPort
 import com.nordtafl.features.auth.domain.port.out.TokenGeneratorPort
+import com.nordtafl.features.user.domain.port.out.EmailValidationOutcome
+import com.nordtafl.features.user.domain.port.out.EmailValidatorPort
 import com.nordtafl.features.user.domain.port.out.UserRepositoryPort
 import com.nordtafl.shared.exception.UnauthorizedException
+import com.nordtafl.shared.exception.ValidationException
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.Instant
@@ -23,7 +26,8 @@ class GoogleLoginService(
     private val googleTokenValidator: GoogleTokenValidatorPort,
     private val userRepository: UserRepositoryPort,
     private val tokenGenerator: TokenGeneratorPort,
-    private val requestOtpUseCase: RequestOtpUseCase
+    private val requestOtpUseCase: RequestOtpUseCase,
+    private val emailValidator: EmailValidatorPort
 ) : GoogleLoginUseCase {
 
     private val log = LoggerFactory.getLogger(GoogleLoginService::class.java)
@@ -38,6 +42,27 @@ class GoogleLoginService(
         var isNewUser = false
 
         if (user == null) {
+            when (emailValidator.validate(Email(googleUser.email).normalized())) {
+                EmailValidationOutcome.Invalid -> {
+                    log.warn(
+                        "Login con Google rechazado por correo no permitido (dominio=${googleUser.email.substringAfter('@')})"
+                    )
+                    throw ValidationException(
+                        code = "EMAIL_NOT_ALLOWED",
+                        message = "El correo no es válido o es un dominio temporal no permitido",
+                        field = "correo"
+                    )
+                }
+
+                EmailValidationOutcome.Unverifiable -> {
+                    log.warn(
+                        "No se pudo verificar el correo de Google; se permite el registro (dominio=${googleUser.email.substringAfter('@')})"
+                    )
+                }
+
+                EmailValidationOutcome.Valid -> Unit
+            }
+
             log.info("Registrando nuevo usuario desde Google: ${googleUser.email}")
             user = userRepository.save(
                 User(
