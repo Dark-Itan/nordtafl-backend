@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: nordtafl
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nordtafl"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Crea los esquemas una sola vez. Hibernate con ddl-auto=update no crea
+  # esquemas por sí solo, así que sin este paso el backend no puede crear tablas.
+  db-init:
+    image: postgres:15
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: postgres
+    entrypoint: ["psql"]
+    command:
+      - "-h"
+      - "postgres"
+      - "-U"
+      - "postgres"
+      - "-d"
+      - "nordtafl"
+      - "-v"
+      - "ON_ERROR_STOP=1"
+      - "-c"
+      - "CREATE SCHEMA IF NOT EXISTS auth; CREATE SCHEMA IF NOT EXISTS game; CREATE SCHEMA IF NOT EXISTS advisor; CREATE SCHEMA IF NOT EXISTS profile;"
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      # Conexiones a los contenedores de la red de Compose
+      DB_URL: jdbc:postgresql://postgres:5432/nordtafl
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      REDIS_URL: redis://redis:6379
+      # Redis local no usa TLS (el default de la app es true)
+      REDIS_SSL_ENABLED: "false"
+      # La app trae ddl-auto=none; para un entorno local limpio dejamos que
+      # Hibernate cree las tablas (los esquemas los crea db-init).
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
