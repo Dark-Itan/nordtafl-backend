@@ -36,10 +36,19 @@ class TelegramNotifierAdapter(
         }
     )
 
+    init {
+        log.info(
+            "Notificador Telegram inicializado: enabled={}, tokenConfigurado={}, chatConfigurado={}",
+            enabled,
+            botToken.isNotBlank(),
+            chatId.isNotBlank()
+        )
+    }
+
     override fun sendError(message: String) {
         if (!enabled || botToken.isBlank() || chatId.isBlank()) {
-            log.debug(
-                "Notificación a Telegram omitida (enabled={}, tokenConfigurado={}, chatConfigurado={})",
+            log.warn(
+                "Notificación a Telegram omitida: enabled={}, tokenConfigurado={}, chatConfigurado={}",
                 enabled,
                 botToken.isNotBlank(),
                 chatId.isNotBlank()
@@ -55,7 +64,7 @@ class TelegramNotifierAdapter(
             )
 
             restTemplate.postForEntity(sendMessageUrl(), HttpEntity(body, headers), String::class.java)
-            log.debug("Notificación enviada a Telegram")
+            log.info("Notificación enviada a Telegram")
         } catch (ex: Exception) {
             // No se relanza: la notificación es best-effort y no debe romper la respuesta original.
             log.warn("No se pudo enviar la notificación a Telegram: {}", ex.message)
