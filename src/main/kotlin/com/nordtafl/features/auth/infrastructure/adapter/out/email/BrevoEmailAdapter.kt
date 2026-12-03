@@ -6,18 +6,22 @@ import com.nordtafl.features.auth.domain.port.out.OtpSenderPort
 import com.nordtafl.features.auth.domain.port.out.PasswordResetSenderPort
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.mail.SimpleMailMessage
-import org.springframework.mail.javamail.JavaMailSender
+import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
+import org.springframework.web.client.RestTemplate
 
 @Component
 class BrevoEmailAdapter(
-    private val mailSender: JavaMailSender,
+    @Value("\${BREVO_API_KEY:}")
+    private val apiKey: String,
     @Value("\${app.brevo.from-email:noreply@nordtafl.app}")
     private val fromEmail: String
 ) : OtpSenderPort, PasswordResetSenderPort {
 
     private val log = LoggerFactory.getLogger(BrevoEmailAdapter::class.java)
+    private val restTemplate = RestTemplate()
 
     override fun sendOtp(email: Email, codigo: String, proposito: OtpPurpose) {
         log.info("Enviando OTP a: ${email.value}, proposito: $proposito")
@@ -45,20 +49,37 @@ class BrevoEmailAdapter(
 
     private fun sendEmail(to: String, subject: String, body: String) {
         try {
-            val message = SimpleMailMessage().apply {
-                setFrom(fromEmail)
-                setTo(to)
-                setSubject(subject)
-                setText(body)
+            val headers = HttpHeaders().apply {
+                set("api-key", apiKey)
+                contentType = MediaType.APPLICATION_JSON
             }
+            val payload = mapOf(
+                "sender" to mapOf("email" to fromEmail),
+                "to" to listOf(mapOf("email" to to)),
+                "subject" to subject,
+                "htmlContent" to body.toHtmlContent()
+            )
 
-            mailSender.send(message)
+            restTemplate.postForEntity(
+                BREVO_EMAIL_API_URL,
+                HttpEntity(payload, headers),
+                String::class.java
+            )
             log.debug("Correo enviado exitosamente a: $to")
         } catch (ex: Exception) {
             log.error("Error enviando correo a $to: ${ex.message}", ex)
             throw RuntimeException("Error enviando correo", ex)
         }
     }
+
+    private fun String.toHtmlContent(): String =
+        "<html><body><pre>${escapeHtml()}</pre></body></html>"
+
+    private fun String.escapeHtml(): String = replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&#39;")
 
     private fun buildOtpBody(codigo: String): String {
         return """
@@ -92,5 +113,9 @@ class BrevoEmailAdapter(
             --
             NordTafl - Ajedrez Vikingo
         """.trimIndent()
+    }
+
+    private companion object {
+        const val BREVO_EMAIL_API_URL = "https://api.brevo.com/v3/smtp/email"
     }
 }
