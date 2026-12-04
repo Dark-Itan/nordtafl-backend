@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "5aceeea3-2a60-4787-9c82-7175a606548f",
+    "_postman_id": "1bb1b1d0-78df-418c-b235-70acab44f34b",
     "name": "NordTafl API - Local",
     "description": "Colección generada a partir de docs/openapi.yaml (snapshot del backend en local).\nEntorno base: {{baseUrl}} = http://localhost:8080. Solo entorno local.\n\nLas respuestas exitosas van envueltas en { success, data, meta }; los errores devuelven ErrorResponse directo.\n\nOrden sugerido: 01 Auth (register) -> 02 OTP (verify) -> 01 Auth (login) -> 04 Games -> 05 Profile -> 06 Avatar -> 07 Ranking.\nEl login y la verificación de OTP guardan accessToken/refreshToken automáticamente en las variables de la colección.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -110,11 +110,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const body = pm.response.json();",
-                  "const data = body && body.data ? body.data : body;",
-                  "if (data && data.accessToken) { pm.collectionVariables.set('accessToken', data.accessToken); }",
-                  "if (data && data.refreshToken) { pm.collectionVariables.set('refreshToken', data.refreshToken); }",
-                  "if (data && data.proposito === 'eliminar_cuenta' && data.accessToken) { pm.collectionVariables.set('confirmationToken', data.accessToken); }",
+                  "const respuesta = pm.response.json();",
+                  "const payload = respuesta && respuesta.data ? respuesta.data : respuesta;",
+                  "if (payload && payload.accessToken) { pm.collectionVariables.set('accessToken', payload.accessToken); }",
+                  "if (payload && payload.refreshToken) { pm.collectionVariables.set('refreshToken', payload.refreshToken); }",
+                  "if (payload && payload.proposito === 'eliminar_cuenta' && payload.accessToken) { pm.collectionVariables.set('confirmationToken', payload.accessToken); }",
                   "pm.test('Respuesta sin error 5xx', () => pm.expect(pm.response.code).to.be.below(500));"
                 ]
               }
@@ -150,11 +150,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const body = pm.response.json();",
-                  "const data = body && body.data ? body.data : body;",
-                  "if (data && data.accessToken) { pm.collectionVariables.set('accessToken', data.accessToken); }",
-                  "if (data && data.refreshToken) { pm.collectionVariables.set('refreshToken', data.refreshToken); }",
-                  "if (data && data.proposito === 'eliminar_cuenta' && data.accessToken) { pm.collectionVariables.set('confirmationToken', data.accessToken); }",
+                  "const respuesta = pm.response.json();",
+                  "const payload = respuesta && respuesta.data ? respuesta.data : respuesta;",
+                  "if (payload && payload.accessToken) { pm.collectionVariables.set('accessToken', payload.accessToken); }",
+                  "if (payload && payload.refreshToken) { pm.collectionVariables.set('refreshToken', payload.refreshToken); }",
+                  "if (payload && payload.proposito === 'eliminar_cuenta' && payload.accessToken) { pm.collectionVariables.set('confirmationToken', payload.accessToken); }",
                   "pm.test('Respuesta sin error 5xx', () => pm.expect(pm.response.code).to.be.below(500));"
                 ]
               }
@@ -235,11 +235,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const body = pm.response.json();",
-                  "const data = body && body.data ? body.data : body;",
-                  "if (data && data.accessToken) { pm.collectionVariables.set('accessToken', data.accessToken); }",
-                  "if (data && data.refreshToken) { pm.collectionVariables.set('refreshToken', data.refreshToken); }",
-                  "if (data && data.proposito === 'eliminar_cuenta' && data.accessToken) { pm.collectionVariables.set('confirmationToken', data.accessToken); }",
+                  "const respuesta = pm.response.json();",
+                  "const payload = respuesta && respuesta.data ? respuesta.data : respuesta;",
+                  "if (payload && payload.accessToken) { pm.collectionVariables.set('accessToken', payload.accessToken); }",
+                  "if (payload && payload.refreshToken) { pm.collectionVariables.set('refreshToken', payload.refreshToken); }",
+                  "if (payload && payload.proposito === 'eliminar_cuenta' && payload.accessToken) { pm.collectionVariables.set('confirmationToken', payload.accessToken); }",
                   "pm.test('Respuesta sin error 5xx', () => pm.expect(pm.response.code).to.be.below(500));"
                 ]
               }
@@ -315,11 +315,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const body = pm.response.json();",
-                  "const data = body && body.data ? body.data : body;",
-                  "if (data && data.accessToken) { pm.collectionVariables.set('accessToken', data.accessToken); }",
-                  "if (data && data.refreshToken) { pm.collectionVariables.set('refreshToken', data.refreshToken); }",
-                  "if (data && data.proposito === 'eliminar_cuenta' && data.accessToken) { pm.collectionVariables.set('confirmationToken', data.accessToken); }",
+                  "const respuesta = pm.response.json();",
+                  "const payload = respuesta && respuesta.data ? respuesta.data : respuesta;",
+                  "if (payload && payload.accessToken) { pm.collectionVariables.set('accessToken', payload.accessToken); }",
+                  "if (payload && payload.refreshToken) { pm.collectionVariables.set('refreshToken', payload.refreshToken); }",
+                  "if (payload && payload.proposito === 'eliminar_cuenta' && payload.accessToken) { pm.collectionVariables.set('confirmationToken', payload.accessToken); }",
                   "pm.test('Respuesta sin error 5xx', () => pm.expect(pm.response.code).to.be.below(500));"
                 ]
               }
@@ -938,7 +938,17 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/ranking?limit=10",
-            "description": "Devuelve los mejores jugadores ordenados por ELO. Por defecto, el Top 10.\n\nObtener ranking global"
+            "description": "Devuelve los mejores jugadores ordenados por ELO. Por defecto, el Top 10.\n\nObtener ranking global\n\nRequiere autenticación: Bearer {{accessToken}}.\n\nRequiere Bearer en la práctica: el contrato OpenAPI no declara seguridad, pero el backend responde 401 sin token.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
