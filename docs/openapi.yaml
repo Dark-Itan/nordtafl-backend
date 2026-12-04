@@ -1,0 +1,1885 @@
+openapi: 3.0.1
+info:
+  title: NordTafl API
+  description: API RESTful del juego de Hnefatafl multijugador por turnos
+  contact:
+    name: NordTafl Team
+    email: team@nordtafl.app
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  version: 1.0.1
+servers:
+  - url: http://localhost:8080
+    description: Desarrollo Local
+  - url: https://api.nordtafl.app
+    description: Producción
+tags:
+  - name: Juego
+    description: Endpoints para crear, unirse y jugar partidas de Hnefatafl
+  - name: Sistema
+    description: Endpoints de estado del servidor
+  - name: Autenticación - OTP
+    description: Endpoints para solicitar y verificar códigos de un solo uso
+  - name: Ranking
+    description: Endpoints para consultar la tabla de clasificación global
+  - name: Actuator
+    description: Monitor and interact
+    externalDocs:
+      description: Spring Boot Actuator Web API Documentation
+      url: https://docs.spring.io/spring-boot/docs/current/actuator-api/html/
+  - name: Autenticación
+    description: Endpoints para inicio de sesión, registro y gestión de tokens
+  - name: Perfil de Usuario - Preferencias
+    description: Endpoints para gestionar las preferencias del usuario
+  - name: Perfil de Usuario
+    description: Endpoints para gestionar el perfil, estadísticas y cuenta del jugador
+  - name: Autenticación - Contraseña
+    description: Endpoints para cambio y recuperación de contraseña
+paths:
+  /api/v1/users/me:
+    get:
+      tags:
+        - Perfil de Usuario
+      summary: Obtener mi perfil
+      description: Devuelve los datos del usuario autenticado usando el token JWT.
+      operationId: getProfile
+      responses:
+        '200':
+          description: Perfil obtenido exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: No autorizado (token inválido o expirado).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+    put:
+      tags:
+        - Perfil de Usuario
+      summary: Actualizar mi perfil
+      description: Permite actualizar el nombre del usuario autenticado.
+      operationId: updateProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+        required: true
+      responses:
+        '200':
+          description: Perfil actualizado exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+    delete:
+      tags:
+        - Perfil de Usuario
+      summary: Eliminar cuenta permanentemente
+      description: Requiere validar un OTP y enviar el token de confirmación en el header X-Confirmation-Token.
+      operationId: deleteAccount
+      parameters:
+        - name: X-Confirmation-Token
+          in: header
+          description: Token JWT de confirmación obtenido tras verificar el OTP
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Cuenta eliminada exitosamente (sin contenido en la respuesta).
+        '400':
+          description: Token de confirmación inválido o expirado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/users/me/preferences:
+    get:
+      tags:
+        - Perfil de Usuario - Preferencias
+      summary: Obtener mis preferencias
+      description: Devuelve las preferencias de configuración del usuario autenticado (tema, idioma, notificaciones, etc.).
+      operationId: getPreferences
+      responses:
+        '200':
+          description: Preferencias obtenidas exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PreferencesResponse'
+        '401':
+          description: No autorizado (token inválido o expirado).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+    put:
+      tags:
+        - Perfil de Usuario - Preferencias
+      summary: Actualizar mis preferencias
+      description: Permite al usuario autenticado cambiar sus preferencias de configuración.
+      operationId: updatePreferences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePreferencesRequest'
+        required: true
+      responses:
+        '200':
+          description: Preferencias actualizadas exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PreferencesResponse'
+        '400':
+          description: Datos de entrada inválidos (ej. tema o idioma no permitidos).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/auth/password/change:
+    put:
+      tags:
+        - Autenticación - Contraseña
+      summary: Cambiar contraseña
+      description: Permite al usuario autenticado cambiar su contraseña actual por una nueva.
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      responses:
+        '204':
+          description: Contraseña cambiada exitosamente (sin contenido en la respuesta).
+        '400':
+          description: Datos de entrada inválidos o la contraseña actual no coincide.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado (token inválido o expirado).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/users/me/avatar:
+    post:
+      tags:
+        - Perfil de Usuario
+      summary: Subir avatar
+      description: Sube una nueva imagen de perfil para el usuario autenticado.
+      operationId: uploadAvatar
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+                - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: Archivo de imagen a subir
+                  format: binary
+      responses:
+        '200':
+          description: Avatar subido exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UploadAvatarResponse'
+        '400':
+          description: Archivo inválido o formato no soportado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/games:
+    post:
+      tags:
+        - Juego
+      summary: Crear nueva partida
+      description: Crea una nueva partida de Hnefatafl con el tamaño de tablero especificado.
+      operationId: createGame
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGameRequest'
+        required: true
+      responses:
+        '201':
+          description: Partida creada exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameResponse'
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/games/{gameId}/move:
+    post:
+      tags:
+        - Juego
+      summary: Realizar un movimiento
+      description: Mueve una ficha de origen a destino. Si es contra bot, devuelve también el movimiento del bot.
+      operationId: makeMove
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      responses:
+        '200':
+          description: Movimiento realizado exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/MoveResponse'
+        '400':
+          description: Movimiento inválido.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/games/{gameId}/join:
+    post:
+      tags:
+        - Juego
+      summary: Unirse a una partida
+      description: Permite a un jugador unirse como atacante a una partida existente.
+      operationId: joinGame
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Unido exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameResponse'
+        '404':
+          description: Partida no encontrada o llena.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/games/matchmaking:
+    post:
+      tags:
+        - Juego
+      summary: Buscar partida (Matchmaking)
+      description: Busca un oponente para jugar. Si no hay partida, devuelve un mensaje de espera.
+      operationId: findMatch
+      responses:
+        '200':
+          description: Partida encontrada o en espera.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/MatchmakingResponse'
+        '401':
+          description: No autorizado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/auth/token/refresh:
+    post:
+      tags:
+        - Autenticación
+      summary: Renovar token de acceso
+      description: Usa un refresh token válido para obtener un nuevo par de tokens (access y refresh).
+      operationId: refreshToken
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+        required: true
+      responses:
+        '200':
+          description: Tokens renovados exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RefreshTokenResponse'
+        '400':
+          description: Refresh token inválido o expirado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Demasiadas solicitudes (Rate Limit).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Autenticación
+      summary: Registrar un nuevo usuario
+      description: Crea una cuenta de jugador. El usuario debe aceptar los términos y condiciones.
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        '201':
+          description: Usuario registrado exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Datos de entrada inválidos (nombre, correo o contraseña incorrectos).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: El correo ya está registrado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Demasiados intentos de registro (Rate Limit).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/password/reset:
+    post:
+      tags:
+        - Autenticación - Contraseña
+      summary: Restablecer contraseña
+      description: Permite al usuario establecer una nueva contraseña usando el código OTP de recuperación.
+      operationId: resetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+        required: true
+      responses:
+        '200':
+          description: Contraseña restablecida exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ResetPasswordResponse'
+        '400':
+          description: Datos inválidos, código OTP incorrecto o expirado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Demasiados intentos (Rate Limit).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/password/forgot:
+    post:
+      tags:
+        - Autenticación - Contraseña
+      summary: Solicitar recuperación de contraseña
+      description: Envía un correo con instrucciones para restablecer la contraseña (si el correo existe).
+      operationId: forgotPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+        required: true
+      responses:
+        '202':
+          description: Solicitud aceptada. Se enviará un correo si el usuario existe.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ForgotPasswordResponse'
+        '400':
+          description: Correo electrónico con formato inválido.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Demasiadas solicitudes (Rate Limit).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/otp/verify:
+    post:
+      tags:
+        - Autenticación - OTP
+      summary: Verificar código OTP
+      description: Verifica el código OTP enviado. Si es correcto, devuelve los tokens JWT (o el token de confirmación para acciones sensibles).
+      operationId: verifyOtp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyOtpRequest'
+        required: true
+      responses:
+        '200':
+          description: OTP verificado exitosamente. Tokens generados.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/VerifyOtpResponse'
+        '400':
+          description: Datos inválidos o código incorrecto/expirado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Demasiados intentos de verificación (Rate Limit).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/otp/request:
+    post:
+      tags:
+        - Autenticación - OTP
+      summary: Solicitar código OTP
+      description: Envía un código OTP de 6 dígitos al correo especificado para el propósito indicado.
+      operationId: requestOtp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestOtpRequest'
+        required: true
+      responses:
+        '202':
+          description: OTP enviado exitosamente (si el correo existe).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RequestOtpResponse'
+        '400':
+          description: Datos de entrada inválidos (correo o propósito incorrectos).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Demasiadas solicitudes de OTP (Rate Limit).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - Autenticación
+      summary: Cerrar sesión
+      description: Invalida el token de acceso actual y revoca el refresh token.
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      responses:
+        '204':
+          description: Sesión cerrada exitosamente (sin contenido en la respuesta).
+        '401':
+          description: No autorizado (token inválido o expirado).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Autenticación
+      summary: Iniciar sesión
+      description: Autentica al usuario con correo y contraseña. Devuelve tokens JWT (access y refresh).
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Login exitoso. Tokens generados.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Datos de entrada inválidos (correo o contraseña mal formados).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Credenciales incorrectas o usuario no verificado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Demasiados intentos de inicio de sesión (Rate Limit).
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/google:
+    post:
+      tags:
+        - Autenticación
+      summary: Iniciar sesión con Google
+      description: Autentica al usuario usando un ID Token de Google. Puede devolver tokens JWT o requerir verificación de correo.
+      operationId: googleLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Autenticación exitosa o verificación requerida.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GoogleLoginResponse'
+        '400':
+          description: Token de Google inválido o mal formado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Token de Google expirado o no válido.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/users/me/stats:
+    get:
+      tags:
+        - Perfil de Usuario
+      summary: Obtener mis estadísticas
+      description: Devuelve las estadísticas de juego del usuario autenticado (partidas, victorias, ELO, etc.).
+      operationId: getMyStats
+      responses:
+        '200':
+          description: Estadísticas obtenidas exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UserStatsResponse'
+        '401':
+          description: No autorizado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/ranking:
+    get:
+      tags:
+        - Ranking
+      summary: Obtener ranking global
+      description: Devuelve los mejores jugadores ordenados por ELO. Por defecto, el Top 10.
+      operationId: getRanking
+      parameters:
+        - name: limit
+          in: query
+          description: Número de jugadores a devolver
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+          example: 10
+      responses:
+        '200':
+          description: Ranking obtenido exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RankingEntryResponse'
+        '400':
+          description: Parámetros de consulta inválidos.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/health/external:
+    get:
+      tags:
+        - external-health-controller
+      operationId: checkExternal
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+  /api/v1/games/{gameId}:
+    get:
+      tags:
+        - Juego
+      summary: Obtener detalles de una partida
+      description: Devuelve el estado actual de una partida.
+      operationId: getGame
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detalles de la partida.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameDetailsResponse'
+        '404':
+          description: Partida no encontrada.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /api/v1/games/history:
+    get:
+      tags:
+        - Juego
+      summary: Obtener historial de partidas
+      description: Devuelve las partidas finalizadas del jugador autenticado, de la más reciente a la más antigua.
+      operationId: getHistory
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+      responses:
+        '200':
+          description: Historial obtenido exitosamente.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameHistoryResponse'
+        '401':
+          description: No autorizado.
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - bearerAuth: []
+  /actuator:
+    get:
+      tags:
+        - Actuator
+      summary: Actuator root web endpoint
+      operationId: links
+      responses:
+        '200':
+          description: OK
+          content:
+            application/vnd.spring-boot.actuator.v3+json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  additionalProperties:
+                    $ref: '#/components/schemas/Link'
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  additionalProperties:
+                    $ref: '#/components/schemas/Link'
+            application/vnd.spring-boot.actuator.v2+json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  additionalProperties:
+                    $ref: '#/components/schemas/Link'
+  /actuator/info:
+    get:
+      tags:
+        - Actuator
+      summary: Actuator web endpoint 'info'
+      operationId: info
+      responses:
+        '200':
+          description: OK
+          content:
+            application/vnd.spring-boot.actuator.v3+json:
+              schema:
+                type: object
+            application/json:
+              schema:
+                type: object
+            application/vnd.spring-boot.actuator.v2+json:
+              schema:
+                type: object
+  /actuator/health:
+    get:
+      tags:
+        - Actuator
+      summary: Actuator web endpoint 'health'
+      operationId: health
+      responses:
+        '200':
+          description: OK
+          content:
+            application/vnd.spring-boot.actuator.v3+json:
+              schema:
+                type: object
+            application/json:
+              schema:
+                type: object
+            application/vnd.spring-boot.actuator.v2+json:
+              schema:
+                type: object
+  /actuator/health/**:
+    get:
+      tags:
+        - Actuator
+      summary: Actuator web endpoint 'health-path'
+      operationId: health-path
+      responses:
+        '200':
+          description: OK
+          content:
+            application/vnd.spring-boot.actuator.v3+json:
+              schema:
+                type: object
+            application/json:
+              schema:
+                type: object
+            application/vnd.spring-boot.actuator.v2+json:
+              schema:
+                type: object
+  /:
+    get:
+      tags:
+        - Sistema
+      operationId: root
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+components:
+  schemas:
+    UpdateProfileRequest:
+      required:
+        - nombre
+      type: object
+      properties:
+        nombre:
+          maxLength: 100
+          minLength: 2
+          pattern: ^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$
+          type: string
+          description: Nuevo nombre del usuario
+          example: Mariana López
+      description: Datos para actualizar el perfil del usuario
+    ErrorResponse:
+      required:
+        - code
+        - correlationId
+        - detail
+        - instance
+        - status
+        - timestamp
+        - title
+        - type
+      type: object
+      properties:
+        type:
+          type: string
+          description: URI que identifica el tipo de error
+        title:
+          type: string
+          description: Título legible del error
+        status:
+          type: integer
+          description: Código de estado HTTP
+          format: int32
+        detail:
+          type: string
+          description: Descripción detallada del error
+        instance:
+          type: string
+          description: Ruta del endpoint que generó el error
+        code:
+          type: string
+          description: Código interno de error de NordTafl
+        timestamp:
+          type: string
+          description: Fecha y hora en que ocurrió el error
+          format: date-time
+        correlationId:
+          type: string
+          description: ID único de correlación para trazabilidad
+      description: Estructura estandarizada para respuestas de error (Problem Details).
+    UserResponse:
+      required:
+        - correo
+        - emailVerificado
+        - estado
+        - id
+        - nombre
+        - rol
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID único del usuario (UUID v7)
+          example: 0192f8a3-7b1c-7c9a-8b2e-4f5d6e7a8b9c
+        nombre:
+          type: string
+          description: Nombre completo del usuario
+          example: Mariana López
+        correo:
+          type: string
+          description: Correo electrónico
+          example: mariana.lopez@nordtafl.com
+        rol:
+          type: string
+          description: Rol del usuario
+          example: jugador
+          enum:
+            - jugador
+            - admin
+        estado:
+          type: string
+          description: Estado actual de la cuenta
+          example: activo
+          enum:
+            - pendiente_verificacion
+            - activo
+            - bloqueado
+            - eliminado
+        emailVerificado:
+          type: boolean
+          description: Indica si el correo fue verificado
+          example: true
+        avatarUrl:
+          type: string
+          description: URL del avatar del usuario
+          nullable: true
+          example: https://res.cloudinary.com/nordtafl/image/upload/v123/avatar.jpg
+        ultimoAcceso:
+          type: string
+          description: Fecha y hora del último acceso
+          format: date-time
+          nullable: true
+          example: '2026-11-27T01:56:09.38Z'
+        creadoEn:
+          type: string
+          description: Fecha y hora de creación de la cuenta
+          format: date-time
+          nullable: true
+          example: '2026-11-20T15:30:00Z'
+      description: Información pública del usuario
+    UpdatePreferencesRequest:
+      required:
+        - idioma
+        - mostrarElo
+        - notificacionesEmail
+        - notificacionesPush
+        - tema
+      type: object
+      properties:
+        tema:
+          pattern: ^(oscuro|claro|auto)$
+          type: string
+          description: Tema de la interfaz
+          example: oscuro
+          enum:
+            - oscuro
+            - claro
+            - auto
+        idioma:
+          pattern: ^(es|en)$
+          type: string
+          description: Idioma de la interfaz
+          example: es
+          enum:
+            - es
+            - en
+        notificacionesPush:
+          type: boolean
+          description: Recibir notificaciones push
+          example: true
+        notificacionesEmail:
+          type: boolean
+          description: Recibir notificaciones por correo electrónico
+          example: true
+        mostrarElo:
+          type: boolean
+          description: Mostrar el ELO en el perfil público
+          example: true
+      description: Datos para actualizar las preferencias del usuario
+    PreferencesResponse:
+      required:
+        - idioma
+        - mostrarElo
+        - notificacionesEmail
+        - notificacionesPush
+        - tema
+      type: object
+      properties:
+        tema:
+          type: string
+          description: Tema de la interfaz
+          example: oscuro
+        idioma:
+          type: string
+          description: Idioma de la interfaz
+          example: es
+        notificacionesPush:
+          type: boolean
+          description: Notificaciones push activadas
+          example: true
+        notificacionesEmail:
+          type: boolean
+          description: Notificaciones por correo activadas
+          example: true
+        mostrarElo:
+          type: boolean
+          description: Mostrar ELO en el perfil público
+          example: true
+      description: Respuesta con las preferencias del usuario
+    ChangePasswordRequest:
+      required:
+        - currentPassword
+        - newPassword
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          description: Contraseña actual
+          example: OldPassword123!
+        newPassword:
+          maxLength: 128
+          minLength: 12
+          pattern: ^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#]).+$
+          type: string
+          description: Nueva contraseña (mín. 12 caracteres, 1 mayúscula, 1 minúscula, 1 número, 1 símbolo !@#)
+          example: NewPassword123!
+      description: Solicitud para cambiar la contraseña
+    UploadAvatarResponse:
+      required:
+        - avatarUrl
+        - mensaje
+      type: object
+      properties:
+        avatarUrl:
+          type: string
+          description: URL pública del avatar subido
+          example: https://res.cloudinary.com/nordtafl/image/upload/v123/avatar.jpg
+        mensaje:
+          type: string
+          description: Mensaje informativo
+          example: Avatar actualizado correctamente.
+      description: Respuesta al subir un avatar
+    CreateGameRequest:
+      type: object
+      properties:
+        tableroTamano:
+          maximum: 11
+          minimum: 11
+          type: integer
+          description: Tamaño del tablero. Fijo en 11x11.
+          format: int32
+          example: 11
+          enum:
+            - 11
+          default: 11
+      description: Datos para crear una nueva partida
+    GameResponse:
+      required:
+        - estado
+        - id
+        - jugadorDefensor
+        - tableroTamano
+        - turnoActual
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID único de la partida
+          format: uuid
+          example: 0192f8a3-7b1c-7c9a-8b2e-4f5d6e7a8b9c
+        jugadorDefensor:
+          type: string
+          description: ID del jugador defensor
+          format: uuid
+          example: 0192f8a3-1111-2222-3333-444455556666
+        estado:
+          type: string
+          description: Estado actual de la partida
+          example: en_curso
+          enum:
+            - esperando
+            - en_curso
+            - finalizada
+            - abandonada
+        tableroTamano:
+          type: integer
+          description: Tamaño del tablero
+          format: int32
+          example: 11
+          enum:
+            - 7
+            - 9
+            - 11
+            - 13
+        turnoActual:
+          type: string
+          description: Turno actual
+          example: defensor
+          enum:
+            - defensor
+            - atacante
+      description: Respuesta con la información básica de una partida
+      nullable: true
+    MoveRequest:
+      required:
+        - destino
+        - origen
+      type: object
+      properties:
+        origen:
+          type: string
+          description: Posición de origen de la ficha (ej. A1, K11)
+          example: A1
+        destino:
+          type: string
+          description: Posición de destino de la ficha (ej. A2, K10)
+          example: A2
+      description: Datos para realizar un movimiento en la partida
+    BotMoveResponse:
+      required:
+        - destino
+        - origen
+      type: object
+      properties:
+        origen:
+          type: string
+          description: Posición de origen del bot
+          example: K11
+        destino:
+          type: string
+          description: Posición de destino del bot
+          example: K10
+      description: Movimiento realizado por el bot
+      nullable: true
+    MoveResponse:
+      required:
+        - bando
+        - destino
+        - estado
+        - id
+        - numeroMovimiento
+        - origen
+        - tablero
+        - turnoActual
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID único del movimiento
+          format: uuid
+          example: 0192f8a3-7b1c-7c9a-8b2e-4f5d6e7a8b9c
+        numeroMovimiento:
+          type: integer
+          description: Número secuencial del movimiento
+          format: int32
+          example: 1
+        bando:
+          type: string
+          description: Bando que realizó el movimiento
+          example: defensor
+        origen:
+          type: string
+          description: Posición de origen
+          example: A1
+        destino:
+          type: string
+          description: Posición de destino
+          example: A2
+        tablero:
+          type: array
+          description: Estado del tablero tras el movimiento
+          example:
+            - D.........
+            - ..........
+          items:
+            type: string
+            description: Estado del tablero tras el movimiento
+            example: '["D.........",".........."]'
+        botMove:
+          $ref: '#/components/schemas/BotMoveResponse'
+        estado:
+          type: string
+          description: Estado de la partida
+          example: en_curso
+        ganador:
+          type: string
+          description: ID del ganador (si la partida terminó)
+          nullable: true
+          example: 0192f8a3-1111-2222-3333-444455556666
+        turnoActual:
+          type: string
+          description: Turno actual
+          example: atacante
+      description: Respuesta con el detalle de un movimiento
+    MatchmakingResponse:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          description: Mensaje de estado
+          example: En cola de espera...
+        game:
+          $ref: '#/components/schemas/GameResponse'
+      description: Respuesta del matchmaking
+    RefreshTokenRequest:
+      required:
+        - refreshToken
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          description: Refresh Token JWT
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      description: Solicitud para renovar el token de acceso
+    RefreshTokenResponse:
+      required:
+        - accessToken
+        - expiresIn
+        - refreshToken
+        - tokenType
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: Nuevo token JWT de acceso
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken:
+          type: string
+          description: Nuevo token JWT de refresco
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        expiresIn:
+          type: integer
+          description: Tiempo de expiración del access token en segundos
+          format: int64
+          example: 900
+        tokenType:
+          type: string
+          description: Tipo de token
+          example: Bearer
+      description: Respuesta exitosa al renovar el token
+    RegisterRequest:
+      required:
+        - aceptoTerminos
+        - correo
+        - nombre
+        - password
+      type: object
+      properties:
+        nombre:
+          maxLength: 100
+          minLength: 2
+          pattern: ^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$
+          type: string
+          description: Nombre completo del usuario
+          example: Mariana López
+        correo:
+          maxLength: 254
+          minLength: 0
+          type: string
+          description: Correo electrónico del usuario
+          example: jugador@nordtafl.com
+        password:
+          maxLength: 128
+          minLength: 12
+          pattern: ^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#]).+$
+          type: string
+          description: Contraseña del usuario (mín. 12 caracteres, 1 mayúscula, 1 minúscula, 1 número, 1 símbolo !@#)
+          example: Password123!
+        aceptoTerminos:
+          type: boolean
+          description: Aceptación de términos y condiciones
+          example: true
+      description: Datos requeridos para registrar un nuevo usuario
+    ResetPasswordRequest:
+      required:
+        - codigo
+        - correo
+        - nuevaPassword
+      type: object
+      properties:
+        correo:
+          type: string
+          description: Correo electrónico registrado
+          example: jugador@nordtafl.com
+        codigo:
+          type: string
+          description: Código OTP de recuperación
+          example: '123456'
+        nuevaPassword:
+          maxLength: 128
+          minLength: 12
+          type: string
+          description: Nueva contraseña (mín. 12 caracteres)
+          example: NewPassword123!
+      description: Solicitud para restablecer contraseña
+    ResetPasswordResponse:
+      required:
+        - mensaje
+      type: object
+      properties:
+        mensaje:
+          type: string
+          description: Mensaje de éxito
+          example: Contraseña actualizada correctamente.
+      description: Respuesta al restablecer la contraseña
+    ForgotPasswordRequest:
+      required:
+        - correo
+      type: object
+      properties:
+        correo:
+          type: string
+          description: Correo electrónico registrado
+          example: jugador@nordtafl.com
+      description: Solicitud para recuperar contraseña
+    ForgotPasswordResponse:
+      required:
+        - expiraEn
+        - mensaje
+      type: object
+      properties:
+        mensaje:
+          type: string
+          description: Mensaje informativo
+          example: Si el correo existe, recibirás instrucciones en breve.
+        expiraEn:
+          type: integer
+          description: Tiempo de expiración del enlace en segundos
+          format: int64
+          example: 900
+      description: Respuesta al solicitar recuperación de contraseña
+    VerifyOtpRequest:
+      required:
+        - codigo
+        - correo
+        - proposito
+      type: object
+      properties:
+        correo:
+          type: string
+          description: Correo electrónico del usuario
+          example: jugador@nordtafl.com
+        codigo:
+          maxLength: 6
+          minLength: 6
+          type: string
+          description: Código OTP de 6 dígitos
+          example: '123456'
+        proposito:
+          type: string
+          description: Propósito del OTP
+          example: verificacion_cuenta
+          enum:
+            - verificacion_cuenta
+            - recuperacion_password
+            - accion_sensible
+            - eliminar_cuenta
+      description: Verificación de un código OTP
+    VerifyOtpResponse:
+      required:
+        - mensaje
+        - proposito
+        - verificado
+      type: object
+      properties:
+        verificado:
+          type: boolean
+          description: Indica si el OTP fue verificado correctamente
+          example: true
+        proposito:
+          type: string
+          description: Propósito del OTP verificado
+          example: eliminar_cuenta
+        mensaje:
+          type: string
+          description: Mensaje informativo
+          example: Código verificado. Tienes 5 minutos para confirmar la acción.
+        accessToken:
+          type: string
+          description: Token de acceso o confirmación (solo para acciones sensibles)
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken:
+          type: string
+          description: Token de refresco (solo en login)
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        user:
+          $ref: '#/components/schemas/UserResponse'
+      description: Respuesta al verificar un código OTP
+    RequestOtpRequest:
+      required:
+        - correo
+        - proposito
+      type: object
+      properties:
+        correo:
+          type: string
+          description: Correo electrónico del usuario
+          example: jugador@nordtafl.com
+        proposito:
+          type: string
+          description: Propósito del OTP
+          example: verificacion_cuenta
+          enum:
+            - verificacion_cuenta
+            - recuperacion_password
+            - accion_sensible
+            - eliminar_cuenta
+      description: Solicitud para enviar un código OTP
+    RequestOtpResponse:
+      required:
+        - expiraEn
+        - mensaje
+      type: object
+      properties:
+        mensaje:
+          type: string
+          description: Mensaje informativo sobre el envío del OTP
+          example: Si el correo existe, recibirás un código en breve.
+        expiraEn:
+          type: integer
+          description: Tiempo de expiración del OTP en segundos
+          format: int64
+          example: 300
+      description: Respuesta al solicitar un código OTP
+    LogoutRequest:
+      required:
+        - refreshToken
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          description: Refresh Token JWT
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      description: Token de refresco para renovar el acceso
+    LoginRequest:
+      required:
+        - correo
+        - password
+      type: object
+      properties:
+        correo:
+          type: string
+          description: Correo electrónico registrado
+          example: jugador@nordtafl.com
+        password:
+          type: string
+          description: Contraseña del usuario
+          example: Password123!
+      description: Credenciales de inicio de sesión
+    LoginResponse:
+      required:
+        - accessToken
+        - expiresIn
+        - refreshToken
+        - tokenType
+        - user
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: Token JWT de acceso
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken:
+          type: string
+          description: Token JWT de refresco
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        expiresIn:
+          type: integer
+          description: Tiempo de expiración del access token en segundos
+          format: int64
+          example: 900
+        tokenType:
+          type: string
+          description: Tipo de token
+          example: Bearer
+        user:
+          $ref: '#/components/schemas/UserResponse'
+      description: Respuesta exitosa al iniciar sesión
+    GoogleLoginRequest:
+      required:
+        - idToken
+      type: object
+      properties:
+        idToken:
+          type: string
+          description: ID Token proporcionado por Google
+          example: eyJhbGciOiJSUzI1NiIsImtpZCI6...
+      description: Solicitud de inicio de sesión con Google
+    GoogleLoginResponse:
+      required:
+        - accessToken
+        - expiresIn
+        - isNewUser
+        - refreshToken
+        - tokenType
+        - user
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: Token JWT de acceso
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken:
+          type: string
+          description: Token JWT de refresco
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        expiresIn:
+          type: integer
+          description: Tiempo de expiración del access token en segundos
+          format: int64
+          example: 900
+        tokenType:
+          type: string
+          description: Tipo de token
+          example: Bearer
+        user:
+          $ref: '#/components/schemas/UserResponse'
+        isNewUser:
+          type: boolean
+          description: Indica si el usuario es nuevo en el sistema
+          example: false
+      description: Respuesta exitosa al iniciar sesión con Google
+    UserStatsResponse:
+      required:
+        - capturasTotales
+        - derrotasAtacante
+        - derrotasDefensor
+        - movimientosTotales
+        - partidasTotales
+        - tiempoJugadoSeg
+        - userId
+        - victoriasAtacante
+        - victoriasDefensor
+      type: object
+      properties:
+        userId:
+          type: string
+          description: ID único del usuario
+          example: 0192f8a3-7b1c-7c9a-8b2e-4f5d6e7a8b9c
+        partidasTotales:
+          type: integer
+          description: Total de partidas jugadas
+          format: int32
+          example: 42
+        victoriasDefensor:
+          type: integer
+          description: Victorias jugando como defensor
+          format: int32
+          example: 15
+        victoriasAtacante:
+          type: integer
+          description: Victorias jugando como atacante
+          format: int32
+          example: 12
+        derrotasDefensor:
+          type: integer
+          description: Derrotas jugando como defensor
+          format: int32
+          example: 8
+        derrotasAtacante:
+          type: integer
+          description: Derrotas jugando como atacante
+          format: int32
+          example: 7
+        movimientosTotales:
+          type: integer
+          description: Total de movimientos realizados
+          format: int32
+          example: 1250
+        capturasTotales:
+          type: integer
+          description: Total de fichas capturadas
+          format: int32
+          example: 85
+        tiempoJugadoSeg:
+          type: integer
+          description: Tiempo total jugado en segundos
+          format: int64
+          example: 36000
+      description: Estadísticas de juego del usuario
+    RankingEntryResponse:
+      required:
+        - elo
+        - nombre
+        - rank
+        - userId
+      type: object
+      properties:
+        rank:
+          type: integer
+          description: Posición en el ranking
+          format: int32
+          example: 1
+        userId:
+          type: string
+          description: ID del jugador
+          example: 0192f8a3-7b1c-7c9a-8b2e-4f5d6e7a8b9c
+        nombre:
+          type: string
+          description: Nombre del jugador
+          example: Mariana López
+        elo:
+          type: integer
+          description: Puntuación ELO
+          format: int32
+          example: 2150
+        avatarUrl:
+          type: string
+          description: URL del avatar del jugador
+          example: https://res.cloudinary.com/...
+      description: Entrada del ranking global de jugadores
+    GameDetailsResponse:
+      required:
+        - estado
+        - id
+        - jugadorDefensor
+        - tablero
+        - tableroTamano
+        - turnoActual
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID de la partida
+          example: 0192f8a3-7b1c-7c9a-8b2e-4f5d6e7a8b9c
+        jugadorDefensor:
+          type: string
+          description: ID del jugador defensor
+          example: 0192f8a3-...
+        jugadorAtacante:
+          type: string
+          description: ID del jugador atacante
+          nullable: true
+          example: 0192f8a3-...
+        estado:
+          type: string
+          description: Estado de la partida
+          example: en_curso
+        turnoActual:
+          type: string
+          description: Turno actual
+          example: defensor
+        tableroTamano:
+          type: integer
+          description: Tamaño del tablero
+          format: int32
+          example: 11
+        tablero:
+          type: array
+          description: Representación del tablero como array de strings
+          example: '["D.........", "..........", ...]'
+          items:
+            type: string
+            description: Representación del tablero como array de strings
+            example: '["D.........", "..........", ...]'
+      description: Detalles completos de una partida
+    GameHistoryResponse:
+      required:
+        - fecha
+        - id
+        - oponenteNombre
+        - resultado
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID único de la partida
+          format: uuid
+          example: 0192f8a3-7b1c-7c9a-8b2e-4f5d6e7a8b9c
+        oponenteNombre:
+          type: string
+          description: Nombre del oponente
+          example: Sistema (Bot)
+        resultado:
+          type: string
+          description: Resultado desde la perspectiva del jugador
+          example: VICTORIA
+          enum:
+            - VICTORIA
+            - DERROTA
+        fecha:
+          type: string
+          description: Fecha de la partida
+          format: date-time
+          example: '2026-11-30T05:23:56Z'
+        eloCambio:
+          type: integer
+          description: Cambio de ELO (no disponible aún)
+          format: int32
+          nullable: true
+      description: Entrada del historial de partidas de un jugador
+    Link:
+      type: object
+      properties:
+        href:
+          type: string
+        templated:
+          type: boolean
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: Ingresa el token JWT con el prefijo 'Bearer '
+      scheme: bearer
+      bearerFormat: JWT

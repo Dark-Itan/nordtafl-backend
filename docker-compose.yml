@@ -67,6 +67,9 @@ services:
       REDIS_URL: redis://redis:6379
       # Redis local no usa TLS (el default de la app es true)
       REDIS_SSL_ENABLED: "false"
+      # Brevo: Compose toma estos valores del .env de la raíz
+      BREVO_API_KEY: ${BREVO_API_KEY}
+      BREVO_FROM_EMAIL: ${BREVO_FROM_EMAIL:-noreply@nordtafl.app}
       # La app trae ddl-auto=none; para un entorno local limpio dejamos que
       # Hibernate cree las tablas (los esquemas los crea db-init).
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
