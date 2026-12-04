@@ -20,7 +20,7 @@ class ChangePasswordService(
     @Transactional
     override fun execute(command: ChangePasswordCommand) {
         val user = userRepository.findById(command.userId)
-            ?: throw ResourceNotFoundException("Usuario no encontrado", "USER_NOT_FOUND")
+            ?: throw ResourceNotFoundException("USER_NOT_FOUND", "Usuario no encontrado")
 
         // 1. Validar que la contraseña actual sea correcta
         val currentPasswordObj = Password(command.currentPassword)

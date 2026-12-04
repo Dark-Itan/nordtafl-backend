@@ -73,6 +73,8 @@ services:
       # La app trae ddl-auto=none; para un entorno local limpio dejamos que
       # Hibernate cree las tablas (los esquemas los crea db-init).
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # Permite desactivar rate limit en pruebas QA locales
+      APP_RATE_LIMIT_ENABLED: ${APP_RATE_LIMIT_ENABLED:-true}
     ports:
       - "8080:8080"
 

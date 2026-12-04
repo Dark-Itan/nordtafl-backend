@@ -36,8 +36,8 @@ class WebAuthnRegisterChallengeService(
 
         val user = userRepository.findById(command.userId)
             ?: throw ResourceNotFoundException(
-                resource = "Usuario",
-                id = command.userId.toString()
+                "USER_NOT_FOUND",
+                "Usuario no encontrado"
             )
 
         if (webAuthnCredentialRepository.existsByUserId(command.userId)) {

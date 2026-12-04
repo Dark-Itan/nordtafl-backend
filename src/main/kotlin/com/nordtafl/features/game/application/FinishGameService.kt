@@ -21,7 +21,7 @@ class FinishGameService(
     @Transactional
     override fun execute(gameId: UUID, ganadorId: UUID, bandoGanador: String): Game {
         val game = gameRepositoryPort.findById(gameId)
-            ?: throw ResourceNotFoundException("Partida no encontrada", "GAME_NOT_FOUND")
+            ?: throw ResourceNotFoundException("GAME_NOT_FOUND", "Partida no encontrada")
 
         val updatedGame = game.copy(
             estado = GameStatus.FINALIZADA,

@@ -7,9 +7,14 @@ import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.HttpMediaTypeNotSupportedException
+import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import org.springframework.web.servlet.resource.NoResourceFoundException
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -161,6 +166,81 @@ class GlobalExceptionHandler(
             code = code,
             title = "Parametros de entrada no validos",
             detail = detail,
+            request = request
+        )
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun handleMessageNotReadable(
+        ex: HttpMessageNotReadableException,
+        request: HttpServletRequest
+    ): ResponseEntity<ErrorResponse> {
+        log.warn("JSON/body no legible en ${request.requestURI}: ${ex.message}")
+        return buildResponse(
+            status = HttpStatus.BAD_REQUEST,
+            code = "INVALID_JSON",
+            title = "Cuerpo de petición no válido",
+            detail = "El cuerpo de la petición no es un JSON válido o tiene un formato incorrecto.",
+            request = request
+        )
+    }
+
+    @ExceptionHandler(NoResourceFoundException::class)
+    fun handleNoResourceFound(
+        ex: NoResourceFoundException,
+        request: HttpServletRequest
+    ): ResponseEntity<ErrorResponse> {
+        log.warn("Recurso estático/endpoint no encontrado: ${request.requestURI}")
+        return buildResponse(
+            status = HttpStatus.NOT_FOUND,
+            code = "ENDPOINT_NOT_FOUND",
+            title = "Recurso no encontrado",
+            detail = "El endpoint ${request.requestURI} no existe.",
+            request = request
+        )
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException::class)
+    fun handleMethodNotSupported(
+        ex: HttpRequestMethodNotSupportedException,
+        request: HttpServletRequest
+    ): ResponseEntity<ErrorResponse> {
+        log.warn("Método no permitido: ${request.method} ${request.requestURI}")
+        return buildResponse(
+            status = HttpStatus.METHOD_NOT_ALLOWED,
+            code = "METHOD_NOT_ALLOWED",
+            title = "Método no permitido",
+            detail = "El método ${request.method} no está soportado para ${request.requestURI}.",
+            request = request
+        )
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException::class)
+    fun handleMediaTypeNotSupported(
+        ex: HttpMediaTypeNotSupportedException,
+        request: HttpServletRequest
+    ): ResponseEntity<ErrorResponse> {
+        log.warn("Media type no soportado en ${request.requestURI}: ${ex.contentType}")
+        return buildResponse(
+            status = HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+            code = "UNSUPPORTED_MEDIA_TYPE",
+            title = "Tipo de contenido no soportado",
+            detail = "El Content-Type enviado no está soportado para este endpoint.",
+            request = request
+        )
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException::class)
+    fun handleTypeMismatch(
+        ex: MethodArgumentTypeMismatchException,
+        request: HttpServletRequest
+    ): ResponseEntity<ErrorResponse> {
+        log.warn("Parámetro con tipo inválido en ${request.requestURI}: ${ex.name}")
+        return buildResponse(
+            status = HttpStatus.BAD_REQUEST,
+            code = "INVALID_PARAMETER",
+            title = "Parámetro no válido",
+            detail = "El parámetro '${ex.name}' tiene un valor con formato incorrecto.",
             request = request
         )
     }

@@ -1,7 +1,8 @@
 package com.nordtafl.shared.security.ratelimit
 
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.nordtafl.shared.dto.ErrorResponse
 import io.github.bucket4j.Bandwidth
-import io.github.bucket4j.Bucket
 import io.github.bucket4j.BucketConfiguration
 import io.github.bucket4j.distributed.proxy.ProxyManager
 import jakarta.servlet.FilterChain
@@ -13,11 +14,14 @@ import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 import java.time.Duration
-import com.nordtafl.shared.exception.RateLimitExceededException
+import java.time.Instant
+import java.util.UUID
+
 @Component
 class RateLimitFilter(
     private val proxyManager: ProxyManager<ByteArray>,
-    private val properties: RateLimitProperties
+    private val properties: RateLimitProperties,
+    private val objectMapper: ObjectMapper
 ) : OncePerRequestFilter() {
 
     private val log = LoggerFactory.getLogger(RateLimitFilter::class.java)
@@ -49,11 +53,28 @@ class RateLimitFilter(
 
         if (!bucket.tryConsume(1)) {
             log.warn("Rate limit excedido para path: $path, IP: ${request.remoteAddr}")
-            throw RateLimitExceededException(
-                message = "Has excedido el límite de peticiones para este endpoint. Intenta de nuevo en ${config.refillDuration} segundos.",
-                retryAfterSeconds = config.refillDuration
-            )
+            writeRateLimitResponse(request, response, config.refillDuration)
+            return
         }
         filterChain.doFilter(request, response)
+    }
+
+    private fun writeRateLimitResponse(request: HttpServletRequest, response: HttpServletResponse, retryAfterSeconds: Long) {
+        if (response.isCommitted) return
+        val error = ErrorResponse(
+            type = "https://api.nordtafl.app/errors/rate-limit-exceeded",
+            title = "Demasiadas peticiones",
+            status = HttpStatus.TOO_MANY_REQUESTS.value(),
+            detail = "Has excedido el límite de peticiones para este endpoint. Intenta de nuevo en $retryAfterSeconds segundos.",
+            instance = request.requestURI,
+            code = "RATE_LIMIT_EXCEEDED",
+            timestamp = Instant.now(),
+            correlationId = UUID.randomUUID().toString()
+        )
+        response.status = HttpStatus.TOO_MANY_REQUESTS.value()
+        response.setHeader("Retry-After", retryAfterSeconds.toString())
+        response.contentType = MediaType.APPLICATION_JSON_VALUE
+        response.characterEncoding = "UTF-8"
+        response.writer.write(objectMapper.writeValueAsString(error))
     }
 }

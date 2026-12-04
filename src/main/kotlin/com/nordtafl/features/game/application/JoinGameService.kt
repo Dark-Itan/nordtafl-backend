@@ -17,14 +17,14 @@ class JoinGameService(
     override fun execute(gameId: UUID, atacanteId: UUID): Game {
         // 1. Buscamos la partida (Necesitamos agregar findById al repositorio)
         val game = gameRepositoryPort.findById(gameId)
-            ?: throw ResourceNotFoundException("Partida no encontrada", "GAME_NOT_FOUND")
+            ?: throw ResourceNotFoundException("GAME_NOT_FOUND", "Partida no encontrada")
 
         // 2. Validaciones de negocio
         if (game.estado != GameStatus.ESPERANDO) {
-            throw ConflictException("La partida no está disponible para unirse", "GAME_NOT_WAITING")
+            throw ConflictException("GAME_NOT_WAITING", "La partida no está disponible para unirse")
         }
         if (game.jugadorDefensor == atacanteId) {
-            throw ConflictException("No puedes unirte a tu propia partida", "SAME_PLAYER")
+            throw ConflictException("SAME_PLAYER", "No puedes unirte a tu propia partida")
         }
 
         // 3. Actualizamos el estado y el jugador

@@ -207,7 +207,7 @@ class GameController(
         ]
     )
     @GetMapping("/{gameId}")
-    fun getGame(@PathVariable gameId: String): ResponseEntity<ApiResponse<GameDetailsResponse>> {
+    fun getGame(@PathVariable gameId: UUID): ResponseEntity<ApiResponse<GameDetailsResponse>> {
         val userId = getAuthenticatedUserId()
         val result = getGameUseCase.execute(gameId, userId)
 

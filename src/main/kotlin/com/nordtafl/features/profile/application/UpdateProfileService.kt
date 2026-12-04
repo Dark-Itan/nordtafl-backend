@@ -16,7 +16,7 @@ class UpdateProfileService(
     @Transactional
     override fun execute(command: UpdateProfileCommand): User {
         val user = userRepository.findById(command.userId)
-            ?: throw ResourceNotFoundException("Usuario no encontrado", "USER_NOT_FOUND")
+            ?: throw ResourceNotFoundException("USER_NOT_FOUND", "Usuario no encontrado")
 
         val updatedUser = user.copy(nombre = command.nuevoNombre)
         return userRepository.save(updatedUser)

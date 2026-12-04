@@ -29,7 +29,7 @@ class MakeMoveService(
         log.debug("MAKE_MOVE: inicio - jugador={}, origen={}, destino={}", jugadorId, origen, destino)
 
         val game = gameRepositoryPort.findById(gameId)
-            ?: throw ResourceNotFoundException("Partida no encontrada", "GAME_NOT_FOUND")
+            ?: throw ResourceNotFoundException("GAME_NOT_FOUND", "Partida no encontrada")
 
         if (game.estado != GameStatus.EN_CURSO) throw ConflictException("GAME_NOT_IN_PROGRESS", "Partida no en curso")
 

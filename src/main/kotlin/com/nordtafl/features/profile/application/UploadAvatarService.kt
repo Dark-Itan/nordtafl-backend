@@ -30,8 +30,8 @@ class UploadAvatarService(
 
         val user = userRepository.findById(command.userId)
             ?: throw ResourceNotFoundException(
-                resource = "Usuario",
-                id = command.userId.toString()
+                "USER_NOT_FOUND",
+                "Usuario no encontrado"
             )
 
         val avatarUrl = cloudinary.uploadAvatar(

@@ -37,15 +37,15 @@ class WebAuthnLoginChallengeService(
         val email = Email(command.correo)
         val user = userRepository.findByEmail(email)
             ?: throw ResourceNotFoundException(
-                resource = "Usuario",
-                id = command.correo
+                "USER_NOT_FOUND",
+                "Usuario no encontrado"
             )
 
         val credentials = webAuthnCredentialRepository.findAllByUserId(user.id!!)
         if (credentials.isEmpty()) {
             throw ResourceNotFoundException(
-                resource = "Credenciales WebAuthn",
-                id = user.id.toString()
+                "WEBAUTHN_CREDENTIALS_NOT_FOUND",
+                "No se encontraron credenciales WebAuthn para el usuario"
             )
         }
 

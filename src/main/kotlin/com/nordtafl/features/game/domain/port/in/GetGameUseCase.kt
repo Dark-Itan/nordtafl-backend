@@ -13,5 +13,5 @@ data class GameDetailsResult(
 )
 
 interface GetGameUseCase {
-    fun execute(gameId: String, userId: UUID): GameDetailsResult
+    fun execute(gameId: UUID, userId: UUID): GameDetailsResult
 }

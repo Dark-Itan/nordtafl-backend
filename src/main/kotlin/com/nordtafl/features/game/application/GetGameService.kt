@@ -13,11 +13,9 @@ class GetGameService(
     private val gameRepository: GameRepositoryPort
 ) : GetGameUseCase {
 
-    override fun execute(gameId: String, userId: UUID): GameDetailsResult {
-        val uuid = UUID.fromString(gameId)
-
-        val game = gameRepository.findById(uuid)
-            ?: throw ResourceNotFoundException("Partida no encontrada", "GAME_NOT_FOUND")
+    override fun execute(gameId: UUID, userId: UUID): GameDetailsResult {
+        val game = gameRepository.findById(gameId)
+            ?: throw ResourceNotFoundException("GAME_NOT_FOUND", "Partida no encontrada")
 
         if (game.jugadorDefensor != userId && game.jugadorAtacante != userId) {
             throw ForbiddenException("No tienes permiso para ver esta partida", "NOT_PART_OF_GAME")
