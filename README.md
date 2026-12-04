@@ -9,13 +9,17 @@ API REST del backend de **NordTafl**, un juego de Hnefatafl multijugador por tur
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 
-> 🌐 **Demo en Vivo (Entorno Cloud):**
-> El proyecto también cuenta con un despliegue temporal en la nube para pruebas rápidas.
-> *   **Backend (Railway):** `https://nordtafl-backend-production.up.railway.app`
-> *   **Base de Datos (PostgreSQL) y Caché (Redis):** Alojados en **Aiven** (conexión segura vía SSL).
->
-> *Nota: Estos servicios en la nube se encuentran en su capa gratuita (Free Tier) con fines de demostración. Si el enlace no responde, se recomienda encarecidamente levantar el proyecto localmente usando Docker (ver sección de Inicio Rápido).*
+## 🌐 Demo en Vivo (Entorno Cloud)
 
+El proyecto cuenta con un despliegue temporal en la nube para pruebas rápidas.
+
+| Servicio | Enlace / Detalle |
+| :--- | :--- |
+| **Backend (Railway)** | [https://nordtafl-backend-production.up.railway.app](https://nordtafl-backend-production.up.railway.app) |
+| **Base de Datos (PostgreSQL)** | Alojada en Aiven (conexión segura vía SSL) |
+| **Caché (Redis)** | Alojado en Aiven (conexión segura vía SSL) |
+
+> **Nota:** Estos servicios en la nube se encuentran en su capa gratuita (Free Tier) con fines de demostración. Si el enlace no responde, se recomienda encarecidamente levantar el proyecto localmente usando Docker (ver sección de Inicio Rápido).
 ## Resumen
 
 El backend expone la API de NordTafl para funcionalidades como autenticación, perfil de usuario, partidas, ranking y endpoints operativos. El contrato HTTP se documenta en OpenAPI/Swagger para evitar duplicación en este README.
