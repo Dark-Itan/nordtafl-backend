@@ -1,0 +1,80 @@
+﻿{
+    "name":  "NordTafl QA Local",
+    "values":  [
+                   {
+                       "key":  "baseUrl",
+                       "value":  "http://localhost:8080",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "qa_password",
+                       "value":  "Password123!",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "user1_email",
+                       "value":  "qa1@nordtafl.test",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "user2_email",
+                       "value":  "qa2@nordtafl.test",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "user3_email",
+                       "value":  "qa3@nordtafl.test",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "user4_email",
+                       "value":  "qa4@nordtafl.test",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "token_user1",
+                       "value":  "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJ0eXAiOiJhY2Nlc3MiLCJlbWFpbCI6InFhMUBub3JkdGFmbC50ZXN0Iiwicm9sIjoiSlVHQURPUiIsImlhdCI6MTc5NjM2MDY0OSwiZXhwIjoxNzk2MzYxNTQ5fQ.RU3WhWqXYFs7gib0UvWEldV6UnrqUxBrfySH5NrOULWp8_IlZdN7cpQBv4p0v1lV",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "token_user2",
+                       "value":  "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIyMjIyMjIyMi0yMjIyLTIyMjItMjIyMi0yMjIyMjIyMjIyMjIiLCJ0eXAiOiJhY2Nlc3MiLCJlbWFpbCI6InFhMkBub3JkdGFmbC50ZXN0Iiwicm9sIjoiSlVHQURPUiIsImlhdCI6MTc5NjM2MDY0OSwiZXhwIjoxNzk2MzYxNTQ5fQ.etzelsuVq-IjwneTr_4YDqkghiKEcGrw9sfgw6vhcSuQYIYdHPlupob0bUCTR5lZ",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "token_user3",
+                       "value":  "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIzMzMzMzMzMy0zMzMzLTMzMzMtMzMzMy0zMzMzMzMzMzMzMzMiLCJ0eXAiOiJhY2Nlc3MiLCJlbWFpbCI6InFhM0Bub3JkdGFmbC50ZXN0Iiwicm9sIjoiSlVHQURPUiIsImlhdCI6MTc5NjM2MDY0OSwiZXhwIjoxNzk2MzYxNTQ5fQ.q7i33TxJqU7C4zQDNSQVxPqwmqyyu4fpoOOpv9xhUn8gihTdbSlmilINJc9-X7a6",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "token_user4",
+                       "value":  "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiI0NDQ0NDQ0NC00NDQ0LTQ0NDQtNDQ0NC00NDQ0NDQ0NDQ0NDQiLCJ0eXAiOiJhY2Nlc3MiLCJlbWFpbCI6InFhNEBub3JkdGFmbC50ZXN0Iiwicm9sIjoiSlVHQURPUiIsImlhdCI6MTc5NjM2MDY1MCwiZXhwIjoxNzk2MzYxNTUwfQ.q9KNf-IeDNaMRGikKGV5cVXshBzufJyU-qaFAB2K29pF_W9zNS_KZTSj8b7siXZA",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "refresh_user1",
+                       "value":  "MglY_wf-fbmZB0REk10y_2wEtn1oua9DwG3Fg8gTNYU8Ub5eCqVz8KHhE7Fh9psUfuhXLZv1IM1GiouBJxTtZw",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "confirmation_token",
+                       "value":  "eyJhbGciOiJIUzM4NCJ9.eyJqdGkiOiJkODJhZjEzYS1iNzNhLTRhMjQtODA2Ni1kMTcyMzNhODJkMWYiLCJzdWIiOiI0NDQ0NDQ0NC00NDQ0LTQ0NDQtNDQ0NC00NDQ0NDQ0NDQ0NDQiLCJzY29wZSI6IkVMSU1JTkFSX0NVRU5UQSIsInVzZSI6InNpbmdsZSIsImlhdCI6MTc5NjM2MDY1MCwiZXhwIjoxNzk2MzYwOTUwfQ.rFErWms6ZT2WAiIjC2YyteXpCSPib_zMIAKjMtD32WxJ-n1VGxvzeE6Qk0uzIs3-",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "game_id",
+                       "value":  "be4cbb12-39f4-48cf-ae10-ac5cb06d3486",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "game_started_id",
+                       "value":  "db266dd3-f0e4-4758-9cc7-2b0d8ef5e481",
+                       "enabled":  true
+                   },
+                   {
+                       "key":  "waiting_game_id",
+                       "value":  "55555555-5555-5555-5555-555555555555",
+                       "enabled":  true
+                   }
+               ]
+}

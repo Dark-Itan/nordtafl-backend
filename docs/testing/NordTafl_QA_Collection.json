@@ -1,0 +1,1429 @@
+{
+  "info": {
+    "name": "NordTafl QA - U4 Pruebas de Servicios Web",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección generada desde docs/testing/casos/qa-cases.json. 24 casos QA (CP-01..CP-24)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "qa_password",
+      "value": "Password123!"
+    },
+    {
+      "key": "user1_email",
+      "value": "qa1@nordtafl.test"
+    },
+    {
+      "key": "user2_email",
+      "value": "qa2@nordtafl.test"
+    },
+    {
+      "key": "user3_email",
+      "value": "qa3@nordtafl.test"
+    },
+    {
+      "key": "user4_email",
+      "value": "qa4@nordtafl.test"
+    },
+    {
+      "key": "token_user1",
+      "value": ""
+    },
+    {
+      "key": "token_user2",
+      "value": ""
+    },
+    {
+      "key": "token_user3",
+      "value": ""
+    },
+    {
+      "key": "token_user4",
+      "value": ""
+    },
+    {
+      "key": "refresh_user1",
+      "value": ""
+    },
+    {
+      "key": "confirmation_token",
+      "value": ""
+    },
+    {
+      "key": "game_id",
+      "value": ""
+    },
+    {
+      "key": "game_started_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Funcional",
+      "item": [
+        {
+          "name": "CP-01 - Crear partida 11x11",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-01: status 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"CP-01: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-01: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['data']['id'], 'data.id').to.not.be.undefined;",
+                  "  pm.expect(json['data']['estado'], 'data.estado').to.not.be.undefined;",
+                  "  pm.expect(json['data']['tableroTamano'], 'data.tableroTamano').to.not.be.undefined;",
+                  "});",
+                  "try { const j=pm.response.json(); if(j.data && j.data.id) pm.environment.set('game_id', j.data.id); } catch(e){}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games"
+              ]
+            },
+            "description": "Crear partida 11x11\n\nPrecondiciones: Usuario ACTIVO autenticado (token_user1).\nEsperado: 201",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableroTamano\": 11\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-02 - Login con credenciales válidas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-02: status 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"CP-02: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-02: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['data']['accessToken'], 'data.accessToken').to.not.be.undefined;",
+                  "  pm.expect(json['data']['refreshToken'], 'data.refreshToken').to.not.be.undefined;",
+                  "  pm.expect(json['data']['tokenType'], 'data.tokenType').to.not.be.undefined;",
+                  "});",
+                  "try { const j=pm.response.json(); if(j.data){ pm.environment.set('token_user1', j.data.accessToken); pm.environment.set('refresh_user1', j.data.refreshToken); } } catch(e){}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login con credenciales válidas\n\nPrecondiciones: Usuario registrado y ACTIVO.\nEsperado: 200",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{user1_email}}\",\n  \"password\": \"{{qa_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-03 - Obtener mi perfil autenticado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-03: status 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"CP-03: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-03: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['data']['id'], 'data.id').to.not.be.undefined;",
+                  "  pm.expect(json['data']['correo'], 'data.correo').to.not.be.undefined;",
+                  "  pm.expect(json['data']['nombre'], 'data.nombre').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Obtener mi perfil autenticado\n\nPrecondiciones: Token de acceso válido.\nEsperado: 200"
+          },
+          "response": []
+        },
+        {
+          "name": "CP-04 - Actualizar nombre de perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-04: status 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"CP-04: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-04: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['data']['nombre'], 'data.nombre').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Actualizar nombre de perfil\n\nPrecondiciones: Token de acceso válido.\nEsperado: 200",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nombre Actualizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-05 - Obtener detalles de partida propia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-05: status 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"CP-05: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-05: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['data']['id'], 'data.id').to.not.be.undefined;",
+                  "  pm.expect(json['data']['estado'], 'data.estado').to.not.be.undefined;",
+                  "  pm.expect(json['data']['tablero'], 'data.tablero').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games/{{game_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "{{game_id}}"
+              ]
+            },
+            "description": "Obtener detalles de partida propia\n\nPrecondiciones: Partida creada por user1 (game_id).\nEsperado: 200"
+          },
+          "response": []
+        },
+        {
+          "name": "CP-06 - Eliminar cuenta con confirmation token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-06: status 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"CP-06: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user4}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Confirmation-Token",
+                "value": "{{confirmation_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Eliminar cuenta con confirmation token\n\nPrecondiciones: Usuario user4 ACTIVO; confirmation_token obtenido tras verificar OTP ELIMINAR_CUENTA (código 123456 sembrado).\nEsperado: 204"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tipos/Esquema",
+      "item": [
+        {
+          "name": "CP-07 - Registro con email malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-07: status 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"CP-07: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-07: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registro con email malformado\n\nPrecondiciones: Ninguna.\nEsperado: 400",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Test QA\",\n  \"correo\": \"no-es-correo\",\n  \"password\": \"Password123!\",\n  \"aceptoTerminos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-08 - Registro con password corta (<12)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-08: status 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"CP-08: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-08: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registro con password corta (<12)\n\nPrecondiciones: Ninguna.\nEsperado: 400",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Test QA\",\n  \"correo\": \"qa-short@nordtafl.test\",\n  \"password\": \"Ab1!\",\n  \"aceptoTerminos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-09 - Crear partida con tableroTamano inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-09: status 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"CP-09: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-09: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games"
+              ]
+            },
+            "description": "Crear partida con tableroTamano inválido\n\nPrecondiciones: Token de acceso válido.\nEsperado: 400",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableroTamano\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-10 - Actualizar perfil con nombre con dígitos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-10: status 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"CP-10: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-10: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Actualizar perfil con nombre con dígitos\n\nPrecondiciones: Token de acceso válido.\nEsperado: 400",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nombre123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-11 - Login con JSON malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-11: status 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"CP-11: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-11: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login con JSON malformado\n\nPrecondiciones: Ninguna.\nEsperado: 400\nNota: Valida H-01: antes devolvía 500; tras fix devuelve 400 INVALID_JSON.",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"correo\": \"qa1@nordtafl.test\", \"password\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lógica/Negocio",
+      "item": [
+        {
+          "name": "CP-12 - Registro con correo duplicado ACTIVO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-12: status 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"CP-12: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-12: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registro con correo duplicado ACTIVO\n\nPrecondiciones: Existe un usuario ACTIVO con correo qadup.qa@gmail.com (sembrado en BD). El validador de email lo acepta (dominio con MX, no desechable).\nEsperado: 409",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Duplicado QA\",\n  \"correo\": \"qadup.qa@gmail.com\",\n  \"password\": \"Password123!\",\n  \"aceptoTerminos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-13 - Obtener partida con UUID inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-13: status 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"CP-13: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-13: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games/00000000-0000-0000-0000-000000000099",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "00000000-0000-0000-0000-000000000099"
+              ]
+            },
+            "description": "Obtener partida con UUID inexistente\n\nPrecondiciones: Token válido; UUID bien formado pero no existe.\nEsperado: 404"
+          },
+          "response": []
+        },
+        {
+          "name": "CP-14 - Unirse a la propia partida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-14: status 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"CP-14: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-14: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games/{{waiting_game_id}}/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "{{waiting_game_id}}",
+                "join"
+              ]
+            },
+            "description": "Unirse a la propia partida\n\nPrecondiciones: Partida en estado ESPERANDO creada por user1; el mismo user1 intenta unirse.\nEsperado: 409\nNota: Valida H-07: args invertidos en ConflictException corregidos. Se usa partida ESPERANDO sembrada (CreateGame crea vs bot EN_CURSO).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-15 - Movimiento fuera de turno / jugador no autorizado al turno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-15: status 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"CP-15: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-15: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user2}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games/{{game_started_id}}/move",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "{{game_started_id}}",
+                "move"
+              ]
+            },
+            "description": "Movimiento fuera de turno / jugador no autorizado al turno\n\nPrecondiciones: Partida EN_CURSO vs bot, turno defensor (user1). user2 no es participante del turno y recibe NOT_YOUR_TURN.\nEsperado: 409",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origen\": \"A1\",\n  \"destino\": \"A2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Seguridad",
+      "item": [
+        {
+          "name": "CP-16 - Acceso a endpoint protegido sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-16: status 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"CP-16: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-16: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Acceso a endpoint protegido sin token\n\nPrecondiciones: Sin header Authorization.\nEsperado: 401"
+          },
+          "response": []
+        },
+        {
+          "name": "CP-17 - Acceso con token JWT alterado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-17: status 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"CP-17: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-17: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}tampered",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Acceso con token JWT alterado\n\nPrecondiciones: Token con firma alterada.\nEsperado: 401"
+          },
+          "response": []
+        },
+        {
+          "name": "CP-18 - Uso de refresh token como Bearer de acceso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-18: status 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"CP-18: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-18: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{refresh_user1}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Uso de refresh token como Bearer de acceso\n\nPrecondiciones: Refresh token válido pero con typ!=access.\nEsperado: 401"
+          },
+          "response": []
+        },
+        {
+          "name": "CP-19 - Usuario no participante accede a partida ajena",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-19: status 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"CP-19: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-19: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user3}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games/{{game_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "{{game_id}}"
+              ]
+            },
+            "description": "Usuario no participante accede a partida ajena\n\nPrecondiciones: game_id pertenece a user1; user3 no participa.\nEsperado: 403"
+          },
+          "response": []
+        },
+        {
+          "name": "CP-20 - XSS en nombre de perfil es rechazado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-20: status 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"CP-20: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-20: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "XSS en nombre de perfil es rechazado\n\nPrecondiciones: Token válido; la validación de DTO solo permite letras/espacios.\nEsperado: 400",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"<script>alert(1)</script>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CP-21 - SQLi en parámetro de ruta no expone BD",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-21: status 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"CP-21: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-21: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});",
+                  "pm.test(\"CP-21: sin exposición de información sensible\", function () {",
+                  "  const body = pm.response.text().toLowerCase();",
+                  "  ['exception','stacktrace','at com.nordtafl','jdbc:','password','secret','sqlstate','org.postgresql'].forEach(k => {",
+                  "    pm.expect(body, 'no debe contener '+k).to.not.include(k);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games/%27%20OR%201%3D1%20--",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "%27%20OR%201%3D1%20--"
+              ]
+            },
+            "description": "SQLi en parámetro de ruta no expone BD\n\nPrecondiciones: Token válido.\nEsperado: 400\nNota: Valida H-02: antes UUID.fromString lanzaba 500; tras fix devuelve 400 INVALID_PARAMETER. Se verifica que el body no contenga stack trace ni nombres de tablas."
+          },
+          "response": []
+        },
+        {
+          "name": "CP-22 - Respuesta de error no expone trazas ni credenciales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-22: status 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"CP-22: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-22: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "  pm.expect(json['correlationId'], 'correlationId').to.not.be.undefined;",
+                  "});",
+                  "pm.test(\"CP-22: sin exposición de información sensible\", function () {",
+                  "  const body = pm.response.text().toLowerCase();",
+                  "  ['exception','stacktrace','at com.nordtafl','jdbc:','password','secret','sqlstate','org.postgresql'].forEach(k => {",
+                  "    pm.expect(body, 'no debe contener '+k).to.not.include(k);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/games/not-a-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "not-a-uuid"
+              ]
+            },
+            "description": "Respuesta de error no expone trazas ni credenciales\n\nPrecondiciones: Token válido.\nEsperado: 400\nNota: Inspección del body: no debe contener 'Exception', 'at com.nordtafl', 'jdbc:', 'password', 'secret', 'stackTrace'."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "REST",
+      "item": [
+        {
+          "name": "CP-23 - Método HTTP no permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-23: status 405\", function () {",
+                  "  pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"CP-23: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-23: contrato de respuesta\", function () {",
+                  "  let json; try { json = pm.response.json(); } catch(e) { json = null; }",
+                  "  pm.expect(json).to.be.an('object');",
+                  "  pm.expect(json['code'], 'code').to.not.be.undefined;",
+                  "  pm.expect(json['status'], 'status').to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user1}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ranking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ranking"
+              ]
+            },
+            "description": "Método HTTP no permitido\n\nPrecondiciones: Token válido.\nEsperado: 405\nNota: Valida H-03: antes devolvía 500; tras fix devuelve 405 METHOD_NOT_ALLOWED."
+          },
+          "response": []
+        },
+        {
+          "name": "CP-24 - CORS preflight y tiempo de respuesta aceptable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CP-24: status 200\", function () {",
+                  "  pm.expect([200,204]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"CP-24: tiempo < 1500ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(1500);",
+                  "});",
+                  "pm.test(\"CP-24: CORS header presente\", function () {",
+                  "  const h = pm.response.headers.get('Access-Control-Allow-Origin');",
+                  "  pm.expect(h, 'Access-Control-Allow-Origin').to.not.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://example.test",
+                "type": "text"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "GET",
+                "type": "text"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "Authorization,Content-Type",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "CORS preflight y tiempo de respuesta aceptable\n\nPrecondiciones: Ninguna.\nEsperado: 200\nNota: Se verifica header Access-Control-Allow-Origin y tiempo < 1500ms. 200/204 son aceptables según config."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

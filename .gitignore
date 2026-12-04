@@ -55,3 +55,9 @@ log/
 .DS_Store
 Thumbs.db.junie/
 AGENTS.md
+
+# Node / Playwright
+node_modules/
+playwright-report/
+test-results/
+package-lock.json
